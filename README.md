@@ -20,14 +20,33 @@ available as GIF, MP4 and a local HTML preview with pause/play.*
 
 ## Quick start
 
+The commands below work without Git (including on macOS); Node.js and npm/npx are required.
+Replace `codex` with your host: `claude`, `opencode`, `copilot`, `orca`, `agy` or `antigravity-ide`.
+
+### This project only — cài riêng cho dự án
+
+Open a terminal **inside the project directory**, then run:
+
 ```bash
-npx github:nguyenquocan0101/normalSkills install --target codex
+npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope project
 ```
 
-Choose your host explicitly. Use `--scope global` for all projects, or install for several hosts:
+This installs into the selected host's configuration in that project. Other projects are unaffected.
+
+### Personal account, all projects — cài cá nhân cho mọi dự án
 
 ```bash
-npx github:nguyenquocan0101/normalSkills install --target codex --scope global
+npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope global
+```
+
+This installs into your user profile for the selected host. Run it from any directory; it does
+not write skills into the current project. Choose one scope per host to avoid duplicate skills.
+Start a new agent session after installing.
+
+### GitHub shorthand (Git required)
+
+```bash
+npx github:nguyenquocan0101/normalSkills install --target codex --scope project
 npx github:nguyenquocan0101/normalSkills install --target claude,opencode,copilot   # this project
 npx github:nguyenquocan0101/normalSkills install --target orca --dry-run           # print what goes where
 ```
