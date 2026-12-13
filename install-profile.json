@@ -1,0 +1,34 @@
+{
+  "$comment": [
+    "Which skills each --target gets, and which of them only run when invoked by name.",
+    "explicitOnly: the model never auto-loads these; you call them (/brainstorm, $brainstorm, /normalskills:brainstorm ...).",
+    "  Why the first five: in the 360-run benchmark the model almost never self-loaded brainstorm, spec, problem-solving",
+    "  and cicd during coding work, and cook was auto-loaded with no score gain, while each still costs its",
+    "  description in every session. scenario and sumup stay auto because plan, cook and fix call them mid-run.",
+    "  Skills adapted from AgentKit: research, research-prompt, explain and predict are process skills, so the same",
+    "  rule applies; debug is explicit so it never competes with fix, the one skill with a measured gain on bug tasks.",
+    "  security, databases, backend-development and web-testing stay auto: their triggers are narrow domain words.",
+    "targets.<name>.exclude: skills that target does not get.",
+    "targets.<name>.explicitOnly: replaces the default list for that target.",
+    "--skills a,b on the command line narrows this further."
+  ],
+  "explicitOnly": [
+    "brainstorm", "spec", "problem-solving", "cicd", "cook",
+    "research", "research-prompt", "explain", "predict", "debug"
+  ],
+  "targets": {
+    "agy": {},
+    "antigravity-ide": {},
+    "claude": {},
+    "codex": {
+      "$comment": "Codex ships its own skill-creator as a system skill; two skills with one name compete.",
+      "exclude": ["skill-creator"]
+    },
+    "opencode": {},
+    "copilot": {},
+    "orca": {
+      "$comment": "Orca's folder is read by Codex too, which has its own skill-creator.",
+      "exclude": ["skill-creator"]
+    }
+  }
+}

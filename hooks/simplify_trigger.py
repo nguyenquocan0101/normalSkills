@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Simplify trigger — the hook behind `cook` Step 3.S.
+"""Simplify trigger — the hook behind `cook` Step 3.
 
 Accumulates how much code the agent has edited during a run and, once the change gets big
 enough to be worth a second look, drops a trigger file that `cook` reads before code review.
@@ -156,7 +156,7 @@ def main():
         emit({"injectSteps": [{"ephemeralMessage":
             "SIMPLIFY_TRIGGERED - this change crossed a simplify threshold ("
             + "; ".join(reasons)
-            + f"). Before code review, run the simplify pass described in cook Step 3.S over the "
+            + f"). Before code review, run the simplify pass described in cook Step 3 over the "
               f"files listed in {STATE_DIR}/{TRIGGER_FILE}, then delete that file."
         }]})
 

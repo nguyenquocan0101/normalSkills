@@ -85,14 +85,7 @@ const log = (s = "") => out.write(s + "\n");
 
 // ------------------------------------------------------------------- pieces
 
-const LOGO = [
-  "███████╗██╗  ██╗██╗██╗     ██╗     ███████╗",
-  "██╔════╝██║ ██╔╝██║██║     ██║     ██╔════╝",
-  "███████╗█████╔╝ ██║██║     ██║     ███████╗",
-  "╚════██║██╔═██╗ ██║██║     ██║     ╚════██║",
-  "███████║██║  ██╗██║███████╗███████╗███████║",
-  "╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝",
-];
+const LOGO = ["normalSkills", "PORTABLE DEVELOPER WORKFLOWS"];
 
 async function banner(version, tagline) {
   hideCursor();
@@ -103,7 +96,7 @@ async function banner(version, tagline) {
       await sleep(35);
     }
   } else {
-    log("  " + c.bold(c.cyan("== skills ==")));
+    log("  " + c.bold(c.cyan("== normalSkills ==")));
   }
   log(`  ${c.dim(tagline)}  ${c.gray("v" + version)}`);
   log();

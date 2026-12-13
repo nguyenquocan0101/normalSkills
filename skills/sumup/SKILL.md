@@ -14,7 +14,7 @@ This skill only reads. It does not implement, commit, or check live status.
 ## Gather evidence first
 
 From strongest to weakest: test and command output from this session, the current diff
-(`git diff --stat`, then the parts that matter), `plan.md` Session Notes and `feature_list.json`,
+(`git diff --stat`, then the parts that matter), `plan.md` Session Notes and its adjacent `feature_list.json`,
 review reports, then the conversation. Keep two piles and never mix them:
 
 - **Verified** — something ran and the output proves it.
@@ -30,7 +30,7 @@ Use only the sections that have content, in this order, in the user's language:
 
 1. **Outcome** — one short paragraph: what now works that didn't.
 2. **Changes** — the few that matter, with file paths. Not every file in the diff.
-3. **Verification** — what ran and what it showed (`Tests: 48 passed`, reviewer score); then the
+3. **Verification** — what ran and what it showed (`Tests: 48 passed`, review verdict); then the
    unverified pile, stated plainly.
 4. **Failures and workarounds** — what broke along the way, what fixed it, what is still a
    workaround rather than a fix.
@@ -42,7 +42,7 @@ Add one compact table, Mermaid diagram or ASCII flow only when it explains behav
 architecture better than prose. No decorative visuals.
 
 When called from `cook` or `fix`, keep it under ~25 lines — the spec coverage block and the review
-score are already on screen, so reference them rather than repeating them.
+verdict are already on screen, so reference them rather than repeating them.
 
 ## Safety
 

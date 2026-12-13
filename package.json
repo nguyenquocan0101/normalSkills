@@ -1,10 +1,10 @@
 {
-  "name": "@nguyenquocan0101/skills",
-  "version": "0.5.0",
-  "description": "Portable agent skill collection: brainstorm, spec, scenario, plan, cook, fix, sumup, cicd, frontend design, problem solving — with subagent definitions and an Antigravity hook",
+  "name": "@nguyenquocan0101/normalskills",
+  "version": "0.7.0",
+  "description": "Portable developer workflows: plan, implement, fix, review, orchestrate and hand off; installed per host for Antigravity, Claude Code, Codex, opencode, Copilot and Orca",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/nguyenquocan0101/skills.git"
+    "url": "git+https://github.com/nguyenquocan0101/normalSkills.git"
   },
   "license": "MIT AND Apache-2.0",
   "files": [
@@ -18,7 +18,10 @@
     "skills",
     "agents",
     "hooks",
-    "references"
+    "references",
+    "rules",
+    "install-profile.json",
+    "docs/demo"
   ],
   "keywords": [
     "agent-skills",
@@ -27,10 +30,14 @@
     "claude-code",
     "codex",
     "llm",
-    "workflows"
+    "workflows",
+    "opencode",
+    "github-copilot",
+    "orca"
   ],
   "author": "nguyenquocan0101",
   "bin": {
+    "normalskills": "bin/install.js",
     "skills": "bin/install.js"
   },
   "engines": {
@@ -38,5 +45,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "scripts": {
+    "test": "node --test"
   }
 }

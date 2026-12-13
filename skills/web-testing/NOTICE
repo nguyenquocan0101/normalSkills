@@ -1,0 +1,6 @@
+web-testing skill
+
+Adapted from the AgentKit `ak-web-testing` skill, which declares the Apache License 2.0
+(full text in LICENSE.txt). Changes from the source: frontmatter rewritten,
+the AgentKit runtime manifest (skill.yaml) removed, line endings normalized,
+init-playwright.js given --help and an unknown-option check (it used to write files on any flag).

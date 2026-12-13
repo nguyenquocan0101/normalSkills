@@ -1,5 +1,5 @@
 {
-  "name": "skills",
-  "description": "Agent workflows for brainstorming, spec writing, edge-case discovery, planning, implementation, debugging, recaps, CI/CD, frontend design and problem solving, with the subagents and simplify hook they depend on.",
-  "version": "0.5.0"
+  "name": "normalskills",
+  "description": "normalSkills: portable developer workflows for planning, implementation, fixes, review, orchestration and handoff across coding-agent hosts.",
+  "version": "0.7.0"
 }

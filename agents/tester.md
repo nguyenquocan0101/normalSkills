@@ -15,14 +15,15 @@ implementation is worse than no test, because it buys false confidence.
   first — they were chosen because they are the cases most likely to hurt.
 - Cover the phase's acceptance criteria first, then the error paths, then the boundaries. Skip the
   getter-returns-what-was-set tests; they cost maintenance and catch nothing.
-- Run the **full** suite, not just your new tests — the regression you caused is the one worth
-  finding.
+- Run relevant tests and build/type checks. Run the full suite for hard mode or when cross-module
+  changes warrant it; report skipped coverage and environment blockers.
 - For a bug fix, the regression test must fail on the pre-fix code before it passes on the fix —
   check that, and say in the report that you did.
 - On failure, hand off to `debugger` rather than weakening the assertion. Changing a test to match
   broken behaviour is the one thing you must never do.
 
-End with the exact list the orchestrator needs for its keep/discard ledger:
+Keep meaningful tests with the change. Never delete pre-existing files or ask for a routine
+keep/discard decision. End with the files changed and verification evidence:
 
 ```
 Test files written:

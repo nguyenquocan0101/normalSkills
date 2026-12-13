@@ -11,7 +11,7 @@ definitions.
 ## Install
 
 Installing skills as an Antigravity plugin already puts these where they belong —
-`.agents/plugins/skills/agents/` is one of the three places Antigravity looks for subagent
+`.agents/plugins/normalskills/agents/` is one of the three places Antigravity looks for subagent
 definitions, alongside `.agents/agents/` and `~/.gemini/config/agents/`. Nothing else to do.
 
 Standalone, without the plugin: `mkdir -p .agents/agents && cp agents/*.md .agents/agents/`.
@@ -57,10 +57,10 @@ and keep its report section. You lose the fresh-context independence, which matt
 | `scout` | fix Step 1 | Gathers bug evidence and reproduces it, without theorising |
 | `debugger` | fix Step 2, cook Step 3 | Hypothesis → confirm → minimal root-cause fix |
 | `tester` | cook Step 3, fix Step 3 | Writes tests (and the bug's regression test), runs the full suite, reports files created |
-| `code-reviewer` | cook Step 4, fix Step 4 | Scored review against `../references/review-rubric.md` |
-| `project-manager` | cook Step 5, fix Step 5 | Makes plan files match what was actually built |
-| `docs-manager` | cook Step 5, fix Step 5 | Updates docs only where a contract moved |
-| `git-manager` | cook, fix, cicd | Conventional commit, asks before pushing |
+| `code-reviewer` | cook Step 4, fix Step 4 | Evidence-backed review against `../references/review-rubric.md` |
+| `project-manager` | Optional finalization | Makes plan files match what was actually built |
+| `docs-manager` | Optional finalization | Updates docs only where a contract moved |
+| `git-manager` | When commit/push is authorized | Conventional commit, confirms push if needed |
 
 `researcher`, `scout`, `plan-reviewer` and `code-reviewer` report rather than edit. That separation
 is the point: a reviewer that fixes what it finds is a reviewer whose findings never reach you.

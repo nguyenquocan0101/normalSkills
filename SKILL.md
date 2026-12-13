@@ -1,9 +1,9 @@
 ---
-name: skills
-description: "Dispatcher for a collection of agent workflows — brainstorm, spec, scenario (edge cases), plan, cook (implement), fix (debug), sumup (recap), cicd, three frontend design skills, problem-solving techniques, and skill-creator. Use when a task matches one of these workflows, when the user asks which workflow to run, or when they want the collection's catalogue. Routes to exactly one component and loads only that one."
+name: normalskills
+description: "Route to the smallest matching workflow or domain skill in this collection, or show its catalogue. Covers planning, implementation, fixes, diagnosis, research, security, backend, databases, testing, frontend design and skill authoring. Load only the component needed for the task."
 ---
 
-# skills — agent workflow collection
+# normalSkills — portable developer workflows
 
 A dispatcher. Pick the smallest component that covers the task, load that one, and follow it. The
 components are deliberately separate because loading all of them would fill the context with rules
@@ -14,6 +14,9 @@ CI/CD nobody asked for.
 
 | Component | Use it for |
 |---|---|
+| `orchestration` | Coordinate dependent tasks and workers using this collection's skills; integrate and verify results |
+| `code-review` | Review a diff, commit, PR or scoped path without implementing changes |
+| `handoff` | Save workspace state, decisions and next actions for a fresh session/model |
 | `brainstorm` | Explore alternatives before committing, then write a spec and a brainstorm report |
 | `spec` | Write the spec directly — the direction is already decided |
 | `plan` | Research, split into phases, red-team the plan, hand off to `cook` |
@@ -27,6 +30,15 @@ CI/CD nobody asked for.
 | `minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
 | `problem-solving` | The work is stuck and you need a different way to think about it |
 | `skill-creator` | Create, validate, evaluate or improve a skill |
+| `debug` | Investigate incidents, CI failures or performance to a proven cause; hand repairs to `fix` |
+| `security` | Audit secrets, dependencies and vulnerable code; optional threat modelling and guarded fixes |
+| `databases` | PostgreSQL and MongoDB schema, query, index, migration and performance work |
+| `backend-development` | Backend services, APIs, authentication, caching and architecture |
+| `web-testing` | Unit, integration, browser, accessibility and load testing |
+| `research` | Source-backed technical research for a concrete decision |
+| `research-prompt` | Write a focused brief for a researcher or deep-research tool |
+| `explain` | Explain a concept, code path or system at the requested depth |
+| `predict` | Review a proposed change for risks and tradeoffs before implementation |
 
 ### Choosing between the three frontend skills
 
@@ -45,6 +57,11 @@ engineering and `minimalist-ui` for the visual language.
 
 ## Routing procedure
 
+Match effort to the task: answer conversation directly; handle a small, clear edit without a
+planning pipeline; use a plan for multi-step work and stronger verification for high-risk changes.
+Honor a skill the user named. Confirm a capability is installed before routing to it, and use
+domain references under one primary workflow rather than chaining overlapping workflows.
+
 1. Identify the smallest matching component.
 2. Read that component's `skills/{component}/SKILL.md` completely before acting.
 3. Read only the references, scripts or assets that component points you to for the task at hand.
@@ -60,6 +77,9 @@ reads just that track's reference file (`skills/cicd/references/dokploy.md` or `
 **Sequencing.** Novel or ambiguous feature: `brainstorm` → `plan` → `cook`. Already decided:
 `spec` or `plan` → `cook`. A specific bug: `fix` on its own. Blocked or the failure mode is
 unclear: `problem-solving` first, then back to whichever workflow you were in.
+Explicitly coordinated work with independent tasks: `orchestration` sequences the owning skills,
+then integrates and verifies their results. Requested review alone: `code-review`. Switching
+sessions: `handoff` captures the continuation note without launching another runtime.
 
 ## Shared contracts
 
@@ -69,13 +89,14 @@ rather than up front:
 | File | Covers |
 |---|---|
 | `references/artifact-layout.md` | Where `spec.md`, `plan.md`, phase files and `feature_list.json` live; how the project root is resolved; the `.skills.json` config |
-| `references/review-rubric.md` | What the reviewer score means — severity levels, the arithmetic, the auto-approve gate |
+| `references/review-rubric.md` | Evidence-backed findings, severity, requirements and continuation gates |
 | `references/host-compatibility.md` | Antigravity / Claude Code / Codex mapping for subagents, hooks, task lists and slash commands; Antigravity's five hook events |
 
 `agents/` holds definitions for the ten subagent roles the workflows spawn (`researcher`,
 `planner`, `plan-reviewer`, `scout`, `debugger`, `tester`, `code-reviewer`, `project-manager`,
-`docs-manager`, `git-manager`). `hooks/` holds the simplify trigger that `cook` Step 3.S reads.
-Both have install instructions in their own README.
+`docs-manager`, `git-manager`). `hooks/` holds the simplify trigger that `cook` Step 3 reads.
+Both have install instructions in their own README. Management roles are optional; commit and
+push require user authorization.
 
 ## Portability
 

@@ -33,6 +33,43 @@ cross-skill dependencies removed. `ak-scenario` is itself adapted from `/autores
 in [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) (MIT). Keep this
 attribution when redistributing; confirm the AgentKit kit's own license text before publishing.
 
+## Skills adapted from AgentKit in 0.6.0
+
+Each was read, then rewritten for this repo: AgentKit CLI, cross-skill and Claude-only subagent
+references removed, frontmatter reduced to `name`, `description` and `license`. Confirm the
+AgentKit kit's own license text before publishing.
+
+- `skills/research/` — rewritten from `ak-research` (declared MIT).
+- `skills/research-prompt/` — from `ak-research-prompt` (MIT), which pins upstream
+  `research-prompt@ce70edaa26247b84c2b9491a0cdb4964f65cf3a5`; its `LICENSE.txt` ships with it.
+- `skills/security/` — from `ak-security` (MIT), itself from `/autoresearch:security` in
+  [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) (MIT). **Modified:** `--fix`
+  no longer commits.
+- `skills/predict/` — from `ak-predict` (MIT), itself from `/autoresearch:predict` (MIT). The
+  `--chain` modes were dropped; the source names them without defining them.
+- `skills/databases/` — from `ak-databases` (MIT), without its Python scripts (their own test suite
+  fails on Windows, and they need a shared module outside the skill).
+- `skills/backend-development/` — from `ak-backend-development` (MIT). **Modified:** unsourced
+  percentage and speed-up claims removed from `SKILL.md` and `references/`.
+- `skills/explain/` — from `ak-explain` (MIT). The `--html` contract no longer depends on other
+  AgentKit skills.
+- `skills/web-testing/` — from `ak-web-testing`, **Apache License 2.0**. The license text is
+  `skills/web-testing/LICENSE.txt` and the changes are listed in `skills/web-testing/NOTICE`; both
+  must stay with it. `scripts/init-playwright.js` is marked as modified.
+- `skills/debug/` — `references/systematic-debugging.md`, `root-cause-tracing.md`,
+  `defense-in-depth.md` and `scripts/find-polluter.sh` are edited copies of files from
+  [obra/superpowers](https://github.com/obra/superpowers) (MIT). The remaining references come from
+  AgentKit `ak-debug`, **which declares no license** — resolve that before publishing.
+
+## New skills (unreleased)
+
+- `skills/handoff/` — inspired by AgentKit's MIT-declared `ak-handoff`; rewritten as a small
+  continuation-note workflow without its schema validator, runtime hooks or CLI dependencies.
+- `skills/orchestration/` — original portable workflow informed by public Orca documentation
+  and local AgentKit comparison. No Orca guide text, executable code or runtime is bundled.
+  Sources and design differences are recorded in its `references/design-notes.md`.
+- `skills/code-review/` and `docs/demo/` — original material for this collection, MIT per `LICENSE`.
+
 ## Everything else
 
 `SKILL.md` at the root, `skills/brainstorm`, `spec`, `plan`, `cook`, `fix`, `cicd` (with its

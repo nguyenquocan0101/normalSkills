@@ -1,49 +1,35 @@
-# Review rubric — what "score >= 9.5 with 0 CRITICAL" actually means
+# Review rubric — findings and evidence
 
-`cook` and `fix` both gate on a reviewer score. A number without a rubric is just a vibe with a
-decimal point, so here is the scale both skills mean when they say 9.5.
+`cook` and `fix` use the same review criteria. Review the actual diff and surrounding code against
+requested behavior and verification evidence. Do not assign a numeric score.
 
-## Severity levels
+## Requirements first
 
-Every finding gets exactly one:
+When a spec or plan exists, check every acceptance criterion against the implementation. Report
+missing requirements and unjustified extras with file/line evidence. Missing required behavior
+blocks completion; extras are findings when they add unrequested scope or risk.
+
+## Severity
 
 | Level | Meaning | Example |
 |---|---|---|
-| `CRITICAL` | Ships a security hole, data loss, or a broken primary path | Unparameterised SQL from user input; migration with no rollback; auth check removed |
-| `HIGH` | Correct today, wrong under a foreseeable condition | Unhandled error path; N+1 on a list that will grow; race on shared state |
-| `MEDIUM` | Works, but will cost someone an hour later | Duplicated logic, missing test for a branch, unclear naming in a hot path |
-| `LOW` | Taste and polish | Formatting, comment wording, minor ordering |
+| `CRITICAL` | Security exposure, data loss, broken primary path | Auth bypass; destructive migration; SQL injection |
+| `HIGH` | Concrete failure under a foreseeable condition | Race on shared state; unhandled error breaking a supported flow |
+| `MEDIUM` | Local maintainability or coverage gap with a concrete cost | Duplicated nontrivial logic; missing boundary test |
+| `LOW` | Optional polish | Comment wording; minor ordering |
 
-## Score
+Each finding needs a location, triggering condition, consequence and suggested correction.
+Separate confirmed defects from uncertainty; identify missing evidence rather than inventing findings.
 
-Start at 10 and subtract:
+## Verdict and continuation
 
-- `CRITICAL` — 4.0 each
-- `HIGH` — 1.0 each
-- `MEDIUM` — 0.3 each
-- `LOW` — 0.05 each
+- **BLOCK**: unresolved CRITICAL/HIGH finding, missing requirement, or failed required verification.
+- **WARNING**: no blockers; lower-severity findings remain, with explicit dispositions.
+- **APPROVED**: no actionable findings remain and required verification has evidence.
 
-Floor at 0. Report the arithmetic, not just the total, so the user can disagree with a specific
-deduction rather than with the number:
+Standard mode may continue with APPROVED or WARNING when no blockers remain. `--hard` also
+requires human approval of the concrete result. `cook --fast` uses self-review and focused checks;
+`fix --fast` skips separate review but reruns the failing command. Name skipped coverage.
 
-```
-Score: 9.4 = 10 - (0 x CRITICAL) - (0 x HIGH) - (2 x MEDIUM 0.3) - (0 x LOW)
-  MEDIUM  auth.ts:88    duplicated token-refresh logic, also in session.ts:41
-  MEDIUM  auth.test.ts  missing case for expired-but-valid-signature token
-```
-
-## Gates
-
-- **Auto-approve** (Standard mode): score >= 9.5 **and** zero `CRITICAL`. One `HIGH` already puts
-  you at 9.0, so in practice auto-approve means "nothing above MEDIUM".
-- **`--hard`**: never auto-approve. The score is advisory; a human approves.
-- **`--fast`**: no review runs at all, so no score exists. Don't invent one.
-
-A single `CRITICAL` blocks regardless of the total — 4.0 is chosen so that one critical finding
-cannot be outweighed by an otherwise clean diff.
-
-## Cycles
-
-Up to 3 fix/re-review cycles, each using a **different approach** from the previous one. Repeating
-the same fix and hoping is how a session burns twenty minutes. On cycle 4, stop and escalate to the
-user with the exact error and what the three approaches were.
+Fix/re-review at most three times, changing approach based on new evidence. If still blocked,
+report the exact failure, attempts and smallest missing input. Do not weaken requirements or tests.

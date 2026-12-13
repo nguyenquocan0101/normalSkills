@@ -1,6 +1,6 @@
 ---
 name: plan
-description: "Plan a feature or system before implementation. Use when the user says \"plan this\", \"I want to build X\", \"how do I implement Y\", or when `brainstorm` produces a spec.md. Always run before `cook`. Modes (pick one): --fast (skip all, instant plan), --hard (2 researchers + red-team + validate), --two (2 approaches → compare → pick → cook), --parallel (parallel-impl plan → cook --parallel), --auto (full pipeline + auto-cook). Composable flags: --tdd, --no-task — propagate into the cook pipeline."
+description: "Plan a feature or system before implementation. Use when the user says \"plan this\", \"I want to build X\", \"how do I implement Y\", or when `brainstorm` produces a spec.md. Modes (pick one): --fast (concise plan, no research or plan review), --hard (2 researchers + red-team + validate), --two (2 approaches → compare → pick → cook), --parallel (parallel-impl plan → cook --parallel), --auto (full pipeline + auto-cook). Flags: --tdd (test-first implementation), --no-task (skip planning task-list hydration)."
 ---
 
 # plan — Structured Planning Pipeline
@@ -9,13 +9,17 @@ description: "Plan a feature or system before implementation. Use when the user 
 
 | Mode         | Research                         | Red-Team     | Validate    | Cook handoff                     |
 | ------------ | -------------------------------- | ------------ | ----------- | -------------------------------- |
-| `--fast`     | —                                | —            | —           | `cook --fast`                |
+| `--fast`     | —                                | —            | —           | `cook` (risk-based verification)                |
 | `--hard`     | 2 researchers                    | ✓            | ✓ (wait)    | `cook --hard`                |
 | `--two`      | 2 researchers (one per approach) | ✓ both plans | pick A or B | `cook [user-chosen mode]`    |
 | `--parallel` | 2 researchers                    | ✓            | optional    | `cook --parallel`            |
 | `--auto`     | 1 researcher                     | ✓            | ✓ (wait)    | auto-invoke cook (detected mode) |
 
 **Auto-detect** (no mode given): Fast if single-file / familiar / ≤ 2 components; Hard otherwise.
+
+Planning depth and implementation verification are independent. Never propagate planning `--fast`
+to cook automatically. High-risk plans select `cook --hard`; other tiers select Standard cook.
+Only an explicit request for fast implementation selects `cook --fast`.
 
 **Flag defaults** (no composable flags given): `--tdd` and `--no-task` are both off — no special behavior applied.
 
@@ -75,7 +79,7 @@ Risk: tiny | normal | high-risk — {one-line reason}
 
 Write this line into the `plan.md` header block immediately after the `Mode:` line. If planning from scratch (no plan.md yet), write it after the mode is determined in Step 0.
 
-**`--fast` mode**: classification still runs — output inline and write to plan.md before emitting the cook command. This is the only mandatory step in `--fast` mode that is not skippable.
+**`--fast` mode**: classification still runs — output inline and write to plan.md before emitting the cook command. Fast planning still writes the plan, acceptance criteria and phase state; only research, scenario generation and plan review are skipped.
 
 ---
 
@@ -150,8 +154,8 @@ plans/{slug}/
 
 After the planner returns and plan files are confirmed on disk:
 
-1. Locate **project root** using the resolution order in `../../references/artifact-layout.md`
-   (`.skills.json` marker → git root → cwd). State which rule fired.
+1. Use the confirmed plan directory: `plans/{slug}/feature_list.json`, beside `plan.md`.
+   See `../../references/artifact-layout.md`. Leave root-level legacy state untouched.
 2. Enumerate the confirmed `phase-*.md` files and create **one entry per phase**. `cook` updates state phase by phase, so phase IDs — not story IDs — are the canonical tracking keys.
 3. Build each entry with these fields:
    - `id` = exact phase filename without `.md` (for example, `phase-01-auth-api`)
@@ -161,10 +165,10 @@ After the planner returns and plan files are confirmed on disk:
    - **No spec**: `user_visible_behavior` = `""`, `verification_command` = `""`, `notes` = `""`; omit `priority`.
    - Do not populate `blocked_by` — it is user-managed and set manually when a cross-feature dependency is identified during implementation.
    - Do not create separate story-ID entries. Story traceability belongs in each phase file and the phase entry's `notes`; this keeps the state key identical to the unit `cook` executes.
-4. **Idempotency**: if `feature_list.json` already exists at project root, merge — add new phase entries, preserve `status` and `evidence` for any exact phase `id` already present. Never merge by array position, title, or story ID.
-5. Write `{project_root}/feature_list.json` (NOT inside the plan subdirectory).
+4. **Idempotency**: if `feature_list.json` already exists in this same plan directory, merge — add new phase entries, preserve `status` and `evidence` for any exact phase `id` already present. Never merge by array position, title, or story ID.
+5. Write `plans/{slug}/feature_list.json`. Report malformed JSON and leave it untouched; never reset it silently.
 6. Verify that every `phase-*.md` filename maps to exactly one entry with the same `id`; stop and fix duplicates or missing IDs before handoff.
-7. Log: `feature_list.json → {project_root}/feature_list.json ({N} phases)` or `({N} new + {M} preserved)` on merge.
+7. Report the plan-local state path and number of new/preserved phases.
 
 ---
 
@@ -209,7 +213,7 @@ Plan B: {1-line summary}
 Which approach? [A/B]
 ```
 
-After selection: ask 2–3 targeted questions about the chosen plan. Merge chosen plan into `plan.md`, delete the rejected file. Then run Step 2.5 (write `feature_list.json` at project root) — this is the deferred trigger for `--two` mode.
+After selection: ask 2–3 targeted questions about the chosen plan. Merge chosen plan into `plan.md`, delete the rejected file. Then run Step 2.5 (write `feature_list.json` beside the selected plan) — this is the deferred trigger for `--two` mode.
 
 **`--hard` / `--parallel` / `--auto`**: ask 3–5 targeted questions about the plan's riskiest points. **Wait for user answers.**
 
@@ -220,11 +224,11 @@ Output the exact cook command:
 
 | Mode         | Cook command                                                                                 |
 | ------------ | -------------------------------------------------------------------------------------------- |
-| `--fast`     | `cook --fast [--tdd] plans/{slug}/plan.md`                                               |
+| `--fast`     | `cook [--tdd] plans/{slug}/plan.md` (risk-based verification)                                               |
 | `--hard`     | `cook --hard [--tdd] plans/{slug}/plan.md`                                               |
-| `--two`      | `cook [--fast\|--hard] [--tdd] plans/{slug}/plan.md`                                     |
+| `--two`      | `cook [--tdd] plans/{slug}/plan.md` (risk-based verification)                                     |
 | `--parallel` | `cook --parallel [--tdd] plans/{slug}/plan.md`                                           |
-| `--auto`     | Automatically invoke `cook --{detected-mode} plans/{slug}/plan.md` — no separate command |
+| `--auto`     | Automatically invoke `cook [--tdd] plans/{slug}/plan.md`; cook chooses verification by risk |
 
 ---
 

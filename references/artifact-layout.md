@@ -10,7 +10,6 @@ that needs a new artifact adds it here rather than inventing a variant.
 ```
 <project root>/
   .skills.json          <- optional project config + root marker (see below)
-  feature_list.json       <- phase-level state, written by plan, updated by cook
   plans/
     .current-brainstorm.md      <- pointer to the most recent brainstorm
     reports/
@@ -19,11 +18,13 @@ that needs a new artifact adds it here rather than inventing a variant.
       spec.md             <- brainstorm or spec writes this
       scenarios.md        <- scenario writes this (plan Step 1.5); planner and tester read it
       plan.md             <- plan writes this (all modes except --two)
+      feature_list.json   <- this plan's phase state, written by plan, updated by cook
+      orchestration.md    <- optional run/task table, owned only by the coordinator
+      handoff-YYYYMMDD-HHmmss.md <- optional continuation note
       plan-a.md           <- --two only, merged into plan.md after the user picks
       plan-b.md           <- --two only
       phase-01-{name}.md
       phase-02-{name}.md
-      scratch-tests.json  <- cook's keep/discard ledger for generated test files
 ```
 
 `{slug}` is a short kebab-case name derived from the feature — `export-csv`, `oauth-login`. It is
@@ -33,9 +34,8 @@ brainstorm report filename, where they don't have to be guessed by a later skill
 
 ## Resolving the project root
 
-`feature_list.json` lives at the project root, not inside `plans/{slug}/`, because one project can
-have several plans and the state is shared. Resolve the root in this order and stop at the first
-hit:
+Resolve the root for new plan directories and hook configuration in this order. Once a plan is
+selected, its state is always beside that plan, regardless of the current working directory:
 
 1. The nearest ancestor directory containing `.skills.json`.
 2. The git repository root (`git rev-parse --show-toplevel`).
@@ -65,6 +65,9 @@ aliases and prefer `.skills.json` when more than one is present.
 
 ## `feature_list.json`
 
+`plans/{slug}/feature_list.json` belongs to exactly one plan. Identical phase filenames in
+different plan directories are independent. Never aggregate them into root-level state.
+
 One entry per **phase**, keyed by the phase filename without `.md` — `phase-01-auth-api`. Phase
 IDs, not story IDs, are the tracking key, because a phase is the unit `cook` actually executes.
 
@@ -84,9 +87,28 @@ IDs, not story IDs, are the tracking key, because a phase is the unit `cook` act
 ]
 ```
 
-`status` moves `not_started` -> `active` -> `passing` (or `passing-unverified` when cooked with
-`--fast`). `blocked_by` is user-managed — no skill populates it automatically. `priority` is
-omitted entirely when no spec was loaded.
+`status` moves `not_started` -> `active` -> `passing` only after phase acceptance criteria have
+evidence, in every mode. Unverified phases remain incomplete. If integrated checks invalidate
+earlier evidence, return affected entries to `active` and record the failure. `blocked_by` is
+user-managed; omit `priority` when no spec was loaded.
 
-Writes are read-modify-write: re-read the file immediately before writing, so two phases finishing
-close together don't clobber each other.
+The orchestrator alone writes shared state, serially, re-reading before each update. Workers
+return results rather than writing this file. Re-reading alone is not a concurrency lock.
+
+## Legacy state
+
+Leave root-level `feature_list.json` and old `scratch-tests.json` untouched. Do not infer plan
+ownership from a phase ID or copy old passing evidence into a new plan. Resume an old plan by
+running `plan` to create plan-local entries from its confirmed phases, then reverify completed
+phases before marking them passing. Treat old `passing-unverified` as incomplete.
+Malformed state is reported and preserved, never reset silently.
+
+## Coordinated work and continuation
+
+`orchestration.md` tracks tasks and worker attempts, not implementation phases. An existing plan
+keeps its own `feature_list.json`; the coordinator consumes cook's evidence rather than creating
+a second phase tracker. Without an active implementation plan, coordinated runs use
+`plans/orchestration/{slug}/orchestration.md`.
+
+Handoff notes live beside an active plan, or under `plans/handoffs/` without one. They snapshot
+state for a fresh session; they do not supersede live files or become fresh verification evidence.

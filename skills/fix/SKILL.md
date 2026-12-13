@@ -5,7 +5,7 @@ description: "Fix a bug using Scout → Diagnose → Fix → Verify → Review �
 
 # fix — Structured Bug-Fix Pipeline
 
-Modes — mutually exclusive, pick one (default = Standard: auto-approve if score ≥ 9.5 with 0 CRITICAL):
+Modes — mutually exclusive, pick one (default = Standard: continue when no blocking findings remain):
 - **`--fast`** — trivial issues (lint, type errors, build errors); skip scout, regression test, review, docs
 - **`--hard`** — mandatory review, no auto-approve
 
@@ -91,9 +91,11 @@ shares it.
 **`--fast`**: rerun the exact command from the gate (build, lint, type-check). Green → Step 5.
 
 **Standard / `--hard`**: spawn **`tester`** to
-1. write a **regression test** that reproduces the bug — it must fail on the pre-fix code
-   (stash only the fixed source files — `git stash push -- <fixed files>` — run the test,
-   confirm red, `git stash pop`). A test that never failed proves nothing.
+1. write a **regression test** and confirm it fails for the expected reason before the fix.
+   Prefer writing it before Step 2 applies the fix. If already fixed, use a disposable copy
+   containing the exact pre-fix source, including existing user edits. Do not stash, reset or
+   overwrite the user's working tree to demonstrate red. If that baseline cannot be safely
+   reconstructed, report the missing red evidence.
 2. run it and the full suite against the fix → 100% pass.
 
 If the project has no test setup, rerun the Step 1 reproduction instead and say plainly that no
@@ -118,23 +120,19 @@ Question: {what you need from the user — often whether the design itself is th
 Spawn **`code-reviewer`**: correctness, security, regressions, code quality — with the gate
 block and the regression test as context, so it reviews the fix against the stated cause.
 
-**Standard**: auto-approve if score ≥ 9.5 with 0 CRITICAL — scale and severity definitions in
-`../../references/review-rubric.md`. Up to 3 fix/re-review cycles (different approach each), then escalate.
+**Standard**: continue when no CRITICAL/HIGH findings, missing requirements or failed required
+checks remain; report lower findings with dispositions. Use `../../references/review-rubric.md`,
+without numeric scores. Up to 3 fix/re-review cycles (different approach each), then escalate.
 **`--hard`**: no auto-approve — human must explicitly approve before Step 5.
 
 ---
 
 ### Step 5 — Finalize (MANDATORY)
 
-**`project-manager`** (skip `--fast`): sync plan progress if bug was tracked.
-**`docs-manager`** (skip `--fast`): update docs if fix changes a public contract.
-**`sumup`** (skip `--fast`): short recap — cause, fix, regression test, anything left open.
-**`git-manager`** (always): conventional commit + ask to push.
-
-```
-// git-manager → fix(auth): add null guard on req.user before validate
-//            → Push to remote? [y/N]
-```
+The main agent syncs tracked plan progress, updates docs only if a public contract changed,
+and recaps cause, fix, verification and anything left open. Management agents and `sumup` are
+optional for substantial work. Commit or push only when authorized by the user; use the
+`git-manager` brief when requested. Fixing a bug alone does not authorize a commit or push.
 
 ---
 
@@ -146,10 +144,10 @@ block and the regression test as context, so it reviews the fix against the stat
 | `debugger`        | 2    | All |
 | `tester`          | 3    | Standard, `--hard` (`--fast` reruns the failing command instead) |
 | `code-reviewer`   | 4    | Standard, `--hard` (skip for `--fast`) |
-| `project-manager` | 5    | Standard, `--hard` (skip for `--fast`) |
-| `docs-manager`    | 5    | Standard, `--hard` (skip for `--fast`) |
-| `sumup` skill     | 5    | Standard, `--hard` (skip for `--fast`) |
-| `git-manager`     | 5    | Always (mandatory) |
+| `project-manager` | 5    | Optional for substantial tracking updates |
+| `docs-manager`    | 5    | Optional for substantial documentation changes |
+| `sumup` skill     | 5    | Optional fuller recap |
+| `git-manager`     | 5    | Only when commit/push is authorized |
 
 Definitions for these roles ship in `../../agents/` — copy them to `.agents/agents/`
 (Antigravity) or `.claude/agents/` (Claude Code). Without subagent support, run each role inline

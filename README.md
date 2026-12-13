@@ -1,41 +1,85 @@
-# skills
+# normalSkills
 
-A mini harness of agent workflows — **brainstorm → spec → plan → cook → fix**, with edge-case
-discovery, recaps, CI/CD, frontend design and problem solving alongside — bundled as one portable
-skill collection together with the subagents and the hook they depend on.
+A small, portable harness for developer work: **plan, implement, fix, review, orchestrate and hand off**.
+25 focused skills, reusable agent roles and evidence-based verification — with process proportional
+to the task.
 
-Written for [Antigravity](https://antigravity.google), and portable to Claude Code, Codex and
-plain CLI agents. Nothing here needs a particular host to be useful: the reasoning is the product,
-and the host-specific machinery is an integration point each workflow tells you how to replace.
+Use it with **Codex, Claude Code, OpenCode, GitHub Copilot, Orca or Antigravity**. The workflows
+are Markdown-first; the installer adapts discovery paths, role briefs and invocation policy to
+whichever host you choose. Antigravity's plugin and simplify hook are optional integrations.
+
+## See the workflow
+
+![20-second illustrated walkthrough: choose a workflow, implement with checks, coordinate workers, and hand off](docs/demo/overview.gif)
+
+[Watch / download MP4](docs/demo/overview.mp4) · [Interactive walkthrough](docs/demo/overview.html) ·
+[Choose a skill](#the-workflows) · [Host support](#host-support)
+
+*Illustrative walkthrough, not a recording of a live agent run. The same 20-second sequence is
+available as GIF, MP4 and a local HTML preview with pause/play.*
+
+## Quick start
 
 ```bash
-npx github:nguyenquocan0101/skills install
+npx github:nguyenquocan0101/normalSkills install --target codex
 ```
 
-That's it for a project already using Antigravity. It lands as a plugin — one folder at
-`.agents/plugins/skills/` — and Antigravity picks up the skills, subagents and hook inside it on
-your next session. Nothing you already have is modified.
+Choose your host explicitly. Use `--scope global` for all projects, or install for several hosts:
 
+```bash
+npx github:nguyenquocan0101/normalSkills install --target codex --scope global
+npx github:nguyenquocan0101/normalSkills install --target claude,opencode,copilot   # this project
+npx github:nguyenquocan0101/normalSkills install --target orca --dry-run           # print what goes where
 ```
-  ███████╗██╗  ██╗██╗██╗     ██╗     ███████╗
-  ╚══════╝╚═╝  ╚═╝╚═╝╚══════╝╚══════╝╚══════╝
-  agent workflows · brainstorm → plan → cook → fix  v0.5.0
 
-  ✔ Detecting host  antigravity (auto)
-  • plugin layout › .agents/plugins/skills
-
-  Workflows (13)
-  ✔ brainstorm            Explore and debate solutions before writing code
-  ✔ cook                  Implement a planned feature phase by phase
-  ✔ fix                   Fix a bug using Scout → Diagnose → Fix → Verify → R…
-  …
-  ╭─ Installed ──────────────────────────────────────────────────────────╮
-  │ 13 workflows • 82 file(s) written                                    │
-  │ try    /skills:brainstorm  /skills:plan  /skills:fix                 │
-  ╰──────────────────────────────────────────────────────────────────────╯
-```
 
 ---
+
+## What's new in 0.7.0 — normalSkills
+
+- **`orchestration`** — a portable coordinator built for this collection, inspired by Orca's
+  task/attempt separation. Reuses existing skills; native workers when available, serial fallback
+  otherwise. [Research and design decisions](skills/orchestration/references/design-notes.md).
+- **`code-review`** — review directly without invoking an implementation pipeline.
+- **`handoff`** — compact continuation notes with workspace state, decisions and verification.
+- **Visual guide** — Mermaid workflow map plus a reproducible 20-second GIF/MP4 walkthrough.
+
+## Workflow simplification in 0.7.0
+
+- Phase state lives at `plans/{slug}/feature_list.json`, beside its plan. Root-level legacy state
+  stays untouched; recreate plan-local state and reverify completed phases before resuming it.
+- Fast planning no longer selects fast implementation. `cook --fast` still runs meaningful checks
+  and self-review; high-risk plans default to hard verification.
+- Cook continues authorized phases without routine confirmation. Useful tests stay with changes;
+  there is no keep/discard prompt or scratch-test ledger.
+- Reviews use evidence-backed findings and severity gates instead of numeric scores, checking
+  requirements before quality. Management roles are optional; commit/push require authorization.
+
+## What's new in 0.6.0
+
+- **`install --target <host> --scope project|global`** for `agy`, `antigravity-ide`, `claude`,
+  `codex`, `opencode`, `copilot` and `orca`. Each path comes from the host's docs and was checked
+  against the installed CLI where one can list skills without calling a model — see
+  `references/host-compatibility.md`.
+- **One source, rewritten per host at install time.** Where a host has no named subagents, "spawn
+  `tester`" becomes "run the `tester` role inline" and the role definitions ship as briefs.
+  Process skills become explicit-invocation only through each host's own switch. The always-on
+  rule lands in that host's rules file as one marked block.
+- **`install-profile.json`** says which skills each target gets and which only run when you name
+  them. The defaults come from the 360-run benchmark: `brainstorm`, `spec`, `problem-solving`,
+  `cicd` and `cook` are explicit-only (plus the process skills adapted from AgentKit, below), and Codex doesn't get a second `skill-creator`.
+- **Antigravity's 24 KB cap is checked.** `skill-creator` is 33.5 KB and agy loads only the first
+  24,000 bytes; the installer says so, and `--strict` makes it an error.
+- **Uninstall works on every target.** It removes exactly the files the install recorded, and
+  leaves your own skills and rules alone.
+- **Nine skills adapted from AgentKit**, each read, checked and cut down for this repo:
+  `research`, `research-prompt`, `debug`, `security`, `databases`, `backend-development`,
+  `web-testing`, `explain`, `predict`. References to other AgentKit skills, modes that need
+  Claude-only subagents (`--ultra`, `--chain`), unsourced statistics and auto-commits were removed.
+  `research`, `research-prompt`, `explain`, `predict` and `debug` are explicit-only, so they add no
+  per-session cost until you call them; `debug` only diagnoses and hands the fix to `fix`.
+- **Breaking:** `--target` now names a host. The old meaning, "install into this folder", is
+  `--dest <dir>`; `--plugin` and `--flat` are gone because the layout follows the target.
 
 ## What's new in 0.5.0
 
@@ -53,19 +97,31 @@ your next session. Nothing you already have is modified.
 
 ---
 
+## Upgrading from `skills`
+
+The project is now **normalSkills** (package/CLI/plugin ID: `normalskills`). The old `skills` CLI
+alias and `.skills-manifest*`/managed-rule markers remain compatible. Antigravity installs use
+`plugins/normalskills` by default; a recognized older `plugins/skills` installation is updated in
+place rather than duplicated. Its namespace becomes `/normalskills:<skill>`. Local checkout folders
+may keep their old name. Flat-host skill names such as `$plan` and `$orchestration` do not change.
+
 ## Install
 
 ### From GitHub
 
 ```bash
-npx github:nguyenquocan0101/skills install      # this project only
-npx github:nguyenquocan0101/skills install -g   # every project
+npx github:nguyenquocan0101/normalSkills install --target <host>                  # this project only
+npx github:nguyenquocan0101/normalSkills install --target <host> --scope global   # every project
 ```
 
-`-g` installs into `~/.gemini/config/plugins/skills/`, which Antigravity reads for every
-workspace — so nothing appears inside the project, by design. Drop `-g` to get
-`.agents/plugins/skills/` in the project instead. Pick one; installing both makes every skill
-show up twice.
+`<host>` is one or more of `agy`, `antigravity-ide`, `claude`, `codex`, `opencode`, `copilot`,
+`orca`, comma-separated. Leave it out only when the project has one unambiguous host configuration; otherwise the
+installer asks for `--target`. A shared `.agents/` folder alone does not identify a host.
+`-g` is short for `--scope global`.
+
+For Antigravity, `--scope global` installs into `~/.gemini/config/plugins/normalskills/`, which the CLI and
+the IDE read for every workspace — so nothing appears inside the project, by design. Pick one scope
+per host; installing both makes every skill show up twice.
 
 A note on `npx` and a wrong repo name: it prints **nothing at all** and exits, which reads as a
 successful no-op rather than an error. If you see no banner, the repo path is wrong.
@@ -76,22 +132,34 @@ Nothing to publish, nothing to fetch — and the only method that works offline.
 project you want the skills in**:
 
 ```bash
-git clone https://github.com/nguyenquocan0101/skills.git
-node skills/bin/install.js install
+git clone https://github.com/nguyenquocan0101/normalSkills.git
+node normalSkills/bin/install.js install --target codex
 ```
 
 Already have the repo on disk? Point at it directly — the path syntax depends on your shell:
 
 | Shell | Command |
 |---|---|
-| Git Bash / MINGW64 | `node /c/src/skills/bin/install.js install` |
-| cmd | `node C:\src\skills\bin\install.js install` |
-| PowerShell | `node C:\src\skills\bin\install.js install` |
-| macOS / Linux | `node ~/src/skills/bin/install.js install` |
+| Git Bash / MINGW64 | `node /c/src/normalSkills/bin/install.js install --target codex` |
+| cmd | `node C:\src\normalSkills\bin\install.js install --target codex` |
+| PowerShell | `node C:\src\normalSkills\bin\install.js install --target codex` |
+| macOS / Linux | `node ~/src/normalSkills/bin/install.js install --target codex` |
 
 ### Verify the install
 
-Four checks, about two minutes, worth doing once per machine:
+Every host except opencode can list its skills without calling a model. Run these from the project
+(or anywhere, for a global install):
+
+| `--target` | Check | Expect |
+|---|---|---|
+| `codex`, `orca` | `codex debug prompt-input hi` | your skills in the `<skills_instructions>` list, minus the explicit-only ones; the rules block under AGENTS.md |
+| `copilot` (and `orca`) | `copilot skill list --json`, `copilot instruction list` | the skills with a `path` under `.github/skills` or `~/.copilot/skills`; the instructions file |
+| `claude` | `claude -p hi --output-format stream-json --verbose` | the `"subtype":"init"` line lists the skills and agents |
+| `agy`, `antigravity-ide` | `agy plugin validate --json` in the plugin folder (below) | 25 skills, 10 agents, 1 rule |
+| `opencode` | no CLI lister — type `/` in a session | the skills, minus the explicit-only ones |
+
+The Copilot CLI reads the same folders as Copilot in VS Code, so it stands in for the IDE. For
+Antigravity, four checks, about two minutes, worth doing once per machine:
 
 1. **The plugin parses.** `agy plugin validate` reads `plugin.json` from the *current* directory,
    so change into the plugin folder first — running it from the project root fails with
@@ -99,13 +167,13 @@ Four checks, about two minutes, worth doing once per machine:
 
    | Shell | Command |
    |---|---|
-   | Git Bash | `cd .agents/plugins/skills && agy plugin validate` |
-   | cmd | `cd /d .agents\plugins\skills && agy plugin validate` |
-   | PowerShell | `cd .agents\plugins\skills; agy plugin validate` |
+   | Git Bash | `cd .agents/plugins/normalskills && agy plugin validate` |
+   | cmd | `cd /d .agents\plugins\normalskills && agy plugin validate` |
+   | PowerShell | `cd .agents\plugins\normalskills; agy plugin validate` |
 
-   For a global install the folder is `~/.gemini/config/plugins/skills` (cmd:
-   `cd /d %USERPROFILE%\.gemini\config\plugins\skills`).
-2. **The skills are listed.** In a new session, type `/skills:` — all 13 workflows should
+   For a global install the folder is `~/.gemini/config/plugins/normalskills` (cmd:
+   `cd /d %USERPROFILE%\.gemini\config\plugins\normalskills`).
+2. **The skills are listed.** In a new session, type `/normalskills:` — all 25 skills should
    autocomplete.
 3. **Subagents have tools.** Ask the agent to spawn `scout` to grep for something. If it reports
    it has no tools, see `agents/README.md`.
@@ -115,21 +183,24 @@ Four checks, about two minutes, worth doing once per machine:
 ### Uninstall
 
 ```bash
-npx github:nguyenquocan0101/skills uninstall      # project install
-npx github:nguyenquocan0101/skills uninstall -g   # global install
+npx github:nguyenquocan0101/normalSkills uninstall --target <host>                  # project install
+npx github:nguyenquocan0101/normalSkills uninstall --target <host> --scope global   # global install
 ```
 
-Pass the same `-g` you installed with, or it looks in the wrong place and reports nothing to
-remove.
+Pass the same `--target` and `--scope` you installed with, or it looks in the wrong place and
+reports nothing to remove. For Antigravity it deletes the plugin folder. Everywhere else it removes
+exactly the files the install recorded in `.skills-manifest.<target>.json` beside the skills, then
+the rules block — your own skills and the rest of your rules file stay.
 
 ### Where it goes
 
 ```
-.agents/plugins/skills/
+.agents/plugins/normalskills/
 ├── plugin.json
 ├── hooks.json          the simplify hook, read from here — your hooks.json is untouched
-├── skills/             the thirteen workflows
+├── skills/             the 25 skills
 ├── agents/             the ten subagent definitions
+├── rules/core.md       the always-on rule (evidence before "done")
 ├── hooks/              the hook script
 └── references/         shared contracts the workflows link to
 ```
@@ -152,45 +223,63 @@ succeeds and says so; the hook simply never fires until you install Python or re
 ### Options
 
 ```
-skills install [options]
+normalskills install [options]
 
-  --host <name>     antigravity | claude | codex   (default: auto-detect)
-  --global, -g      install for every project instead of this one
-  --plugin          one plugin folder               (default on Antigravity)
-  --flat            spread into skills/ agents/ references/ instead
-  --target <dir>    explicit install root, overriding --host/--global
-  --skills a,b,c    only these workflows (default: all)
-  --no-hooks        skip the simplify hook
+  --target, -t <h>  host(s): agy | antigravity-ide | claude | codex | opencode | copilot | orca
+                    (default: detect an unambiguous host; otherwise require --target)
+  --scope <s>       project (default) | global;  -g / --global = --scope global
+  --dry-run, -n     print what goes where, change nothing
+  --skills a,b,c    only these skills (narrows install-profile.json)
+  --no-rules        skip the always-on rules block
+  --no-hooks        skip the simplify hook (Antigravity only)
   --python <cmd>    interpreter for the hook (default: detected)
-  --force, -f       overwrite files that already exist
-  --dry-run, -n     print what would happen, change nothing
+  --strict          fail on any warning (24 KB cap, name rules, ...)
+  --force, -f       replace files this tool did not install
+  --dest <dir>      install the skills into this folder instead of the host's (one target)
+  --home <dir>      use <dir> as the home folder for global paths (testing)
   --no-anim         plain output, no animation (also SKILLS_NO_ANIM=1; NO_COLOR=1 drops colour)
 
-skills uninstall  remove the plugin folder
-skills list       print the workflows with a one-line description
+normalskills uninstall  remove what install wrote (same --target / --scope)
+normalskills list       print the skills, and which are explicit-only by default
 ```
 
-In a terminal the installer draws a banner, a spinner per step, a live progress bar over the
-workflows and a summary box with the next steps. Piped into a file, run in CI, or with
+`--dry-run` prints, per target, the skills folder and which other hosts read it, each skill with
+how it was changed for this host, where the role briefs, references and rules go — and whether a
+rules file is created or gets a block appended to it. It writes nothing.
+
+In a terminal the installer draws a banner and a summary box. Piped into a file, run in CI, or with
 `--no-anim`, the same information comes out as plain lines — no escape codes, no delays. On an
 old Windows console without Unicode support it falls back to ASCII glyphs.
 
-Re-running is safe: existing files are left alone unless you pass `--force`.
+Re-running is safe and updates what it installed before. A file it finds that it didn't install is
+left alone unless you pass `--force`, and so is a skill folder of the same name that isn't its own.
 
-### Other hosts
+### Per host
 
-| Host | Layout | Lands in |
-|---|---|---|
-| Antigravity | plugin | `.agents/plugins/skills/` — or `~/.gemini/config/plugins/skills/` with `-g` |
-| Antigravity, `--flat` | flat | `.agents/skills/`, `.agents/agents/`, `.agents/references/`, merged `.agents/hooks.json` |
-| Claude Code | flat | `.claude/skills/`, `.claude/agents/`, `.claude/references/` — hook skipped (see `hooks/README.md`); the agents' tool allowlist is mapped to `Read, Grep, Glob, Bash` |
-| Codex / plain CLI | flat | `.agents/skills/`, `.agents/agents/`, `.agents/references/` |
+| `--target` | Skills land in (project / global) | Rules | Explicit-only by | Subagents |
+|---|---|---|---|---|
+| `agy`, `antigravity-ide` | `.agents/plugins/normalskills/` / `~/.gemini/config/plugins/normalskills/` | plugin `rules/core.md` | description | yes, in the plugin |
+| `claude` | `.claude/skills/` / `~/.claude/skills/` | `CLAUDE.md` / `~/.claude/CLAUDE.md` | `disable-model-invocation` | `.claude/agents/`, tools mapped to `Read, Grep, Glob, Bash` |
+| `codex` | `.agents/skills/` / `~/.agents/skills/` | `AGENTS.md` / `~/.codex/AGENTS.md` | `agents/openai.yaml` | run inline |
+| `opencode` | `.opencode/skills/` / `~/.config/opencode/skills/` | `AGENTS.md` / `~/.config/opencode/AGENTS.md` | `disable-model-invocation` | run inline |
+| `copilot` | `.github/skills/` / `~/.copilot/skills/` | `.github/copilot-instructions.md` / `~/.copilot/copilot-instructions.md` | `disable-model-invocation` | run inline |
+| `orca` | `.agents/skills/` / `~/.agents/skills/` | `AGENTS.md` / — | both of the above | run inline |
+
+Sources for every cell, what each host was probed with, and which hosts read each other's folders
+are in `references/host-compatibility.md`. The hook only exists for Antigravity; see
+`hooks/README.md` for wiring it elsewhere.
+
+**Which skills, and which only run by name.** `install-profile.json` holds one list of
+explicit-only skills plus per-target exclusions. A skill there stays installed and callable
+(`/brainstorm`, `$brainstorm`, `/normalskills:brainstorm`), but the model stops loading it on its own —
+which in the benchmark is where the token cost came from, with no score gain. Edit the file to
+change it; `--skills` narrows a single run.
 
 ### By hand
 
 ```bash
-git clone https://github.com/nguyenquocan0101/skills.git
-cp -r skills .agents/plugins/skills
+git clone https://github.com/nguyenquocan0101/normalSkills.git
+cp -r normalSkills .agents/plugins/normalskills
 ```
 
 The repo layout *is* the plugin layout, so a plain copy works — but the hook command in
@@ -208,24 +297,49 @@ should we test?"), or explicitly. In Antigravity a plugin's skills are namespace
 collide with built-in commands or with another plugin's `fix`:
 
 ```
-/skills:brainstorm   /skills:spec      /skills:scenario   /skills:plan    /skills:cook
-/skills:fix          /skills:sumup     /skills:cicd       /skills:problem-solving   …
+/normalskills:brainstorm   /normalskills:spec      /normalskills:scenario   /normalskills:plan    /normalskills:cook
+/normalskills:fix          /normalskills:sumup     /normalskills:cicd       /normalskills:problem-solving   …
 ```
 
-How the pieces chain:
+Choose the shortest route that fits:
 
+```mermaid
+flowchart LR
+    Request[Developer request] --> Size{Work shape}
+    Size -->|Small and clear| Direct[Direct edit + checks]
+    Size -->|Feature| Plan[plan]
+    Size -->|Bug| Fix[fix]
+    Size -->|Independent tasks| Orch[orchestration]
+    Plan --> Cook[cook + verification]
+    Fix --> Review[code-review]
+    Cook --> Review
+    Orch --> API[Worker A: API]
+    Orch --> UI[Worker B: UI]
+    API --> Integrate[Integrate + checks]
+    UI --> Integrate
+    Integrate --> Review
+    Review --> Result[Outcome + evidence]
+    Result -.->|Continue later| Handoff[handoff]
 ```
- novel feature   brainstorm ──► spec.md ──► plan ──► cook ──► sumup
-                                             │  ▲       │
-                         --tdd / high-risk ──┘  │       └─ tester writes the scenario
-                                     scenario ──┘          anchors red first
- settled idea    spec ──► plan ──► cook
- a bug           fix   (scout → reproduce → root-cause gate → fix → regression test → review → sumup)
- stuck anywhere  problem-solving, then back to the workflow you were in
+
+Orchestration uses available host workers; without worker tools it runs the same dependency graph
+serially. It is a skill protocol, not a background scheduler. Workers need explicit ownership and
+the integrated change is checked again.
+
+```text
+/normalskills:orchestration "Build API and UI with separate ownership, then review"
+/normalskills:code-review
+/normalskills:handoff
 ```
+
+Those examples use Antigravity's plugin namespace. On another host invoke the skill by its local
+name (for example `$orchestration` in Codex); these are agent prompts, not shell commands.
+Our `orchestration` is independent of Orca. If the host already has Orca's skill with that name,
+use the namespaced plugin or a separate project install and inspect the installer's collision
+warnings; do not replace the official skill just to try this one.
 
 Artifacts live in fixed places (`plans/{slug}/spec.md`, `scenarios.md`, `plan.md`, phase files,
-`feature_list.json` at the project root) so each workflow finds what the previous one wrote —
+`feature_list.json` beside each plan) so each workflow finds what the previous one wrote —
 see `references/artifact-layout.md`.
 
 ---
@@ -236,17 +350,24 @@ see `references/artifact-layout.md`.
 plugin.json         Antigravity plugin manifest
 hooks.json          plugin-level hook config (the simplify trigger)
 SKILL.md            dispatcher — routes to one workflow, for repo-level use
-skills/             the thirteen workflows
+skills/             the 25 skills
 agents/             ten subagent definitions the workflows spawn
 hooks/              the simplify trigger script
+rules/core.md       the always-on rule each host gets in its own rules file
 references/         shared contracts every workflow agrees on
-bin/install.js      the installer   (bin/ui.js: its zero-dependency terminal UI)
+install-profile.json which skills each target gets, and which run only by name
+bin/install.js      the installer   (hosts.js: where each host loads things; transform.js: the
+                    per-host rewrites; ui.js: its zero-dependency terminal UI)
+test/               node --test
 ```
 
 ### The workflows
 
 | Workflow | Use it for |
 |---|---|
+| `orchestration` | Coordinate dependent tasks and available workers; ownership, attempts, integration and verification |
+| `code-review` | Read-only review of a diff, commit, PR or scoped code path using evidence-backed findings |
+| `handoff` | Save a continuation note for a fresh session or model without launching workers |
 | `brainstorm` | Explore alternatives before committing, then write a spec and a report |
 | `spec` | Write the spec directly — the direction is already decided |
 | `scenario` | Edge cases across 12 dimensions, turned into test anchors before code is written |
@@ -260,13 +381,23 @@ bin/install.js      the installer   (bin/ui.js: its zero-dependency terminal UI)
 | `minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
 | `problem-solving` | The work is stuck and you need a different way to think about it |
 | `skill-creator` | Create, validate, evaluate or improve a skill |
+| `debug` | Diagnose to a proven root cause — incidents, CI failures, logs, performance, test pollution — then hand off to `fix` (explicit) |
+| `security` | Secret, dependency and code-pattern scan, STRIDE/OWASP review, red-team personas, guarded fixes that are never committed for you |
+| `databases` | PostgreSQL and MongoDB: schema design, queries, indexes, migrations, performance |
+| `backend-development` | APIs and backend services in Node.js, Python or Go: design, auth, security, caching, testing |
+| `web-testing` | Playwright, Vitest and k6: unit, E2E, load, visual and accessibility tests |
+| `research` | Source-backed technical research written up as a decision-ready report (explicit) |
+| `research-prompt` | One-paragraph research brief to hand to a researcher or deep-research tool (explicit) |
+| `explain` | Explain a concept, code path or system; `--eli5`, `--html` (explicit) |
+| `predict` | Five personas review a proposed change and return GO / CAUTION / STOP (explicit) |
 
 ### The subagents
 
 `researcher`, `planner`, `plan-reviewer`, `scout`, `debugger`, `tester`, `code-reviewer`,
-`project-manager`, `docs-manager`, `git-manager`. Splitting the work this way is the point: a
-fresh context that only has to review is much harder to talk out of a finding than the same
-context that just wrote the code. `scout`, `plan-reviewer` and `code-reviewer` carry a
+`project-manager`, `docs-manager`, `git-manager`. Use separate contexts for substantial investigation
+and review; management work stays with the main agent unless delegation adds value. A fresh
+review context helps separate implementation assumptions from the evidence. Commit and push
+require user authorization. `scout`, `plan-reviewer` and `code-reviewer` carry a
 `tools` allowlist with no file-editing tool, so they report rather than quietly fix; `researcher`
 is read-only by instruction (see `agents/README.md` for why, and a one-minute check for your build).
 
@@ -279,8 +410,8 @@ Without subagent support nothing breaks — each workflow says to run the role i
 | File | Covers |
 |---|---|
 | `references/artifact-layout.md` | Where `spec.md`, `scenarios.md`, `plan.md`, phase files and `feature_list.json` live; project-root resolution; the `.skills.json` config |
-| `references/review-rubric.md` | What the reviewer score means — severity levels, the arithmetic, the auto-approve gate |
-| `references/host-compatibility.md` | Antigravity / Claude Code / Codex mapping for subagents, hooks, task lists and slash commands, plus known Antigravity limits |
+| `references/review-rubric.md` | Evidence-backed findings, severity, requirements and continuation gates |
+| `references/host-compatibility.md` | What each host offers for subagents, hooks, task lists and slash commands; where the installer puts things per host, with sources and probe results; known Antigravity limits |
 
 ---
 
@@ -299,7 +430,7 @@ as a slow agent.
 
 The shipped hook uses `PostToolUse` to count what the agent edited — Antigravity's edit tools are
 `write_to_file`, `replace_file_content` and `multi_replace_file_content`, with the path in
-`args.TargetFile` — and `PostInvocation` to trip a threshold, which `cook` Step 3.S reads before
+`args.TargetFile` — and `PostInvocation` to trip a threshold, which `cook` Step 3 reads before
 code review. Tool events depend on the build (confirmed on CLI 1.2.14) and edits made inside a
 subagent don't fire the parent's hooks; `hooks/README.md` has the details and the check.
 
@@ -313,14 +444,22 @@ characters each — relevant if you wrap one of these skills as a `/command`.
 
 ## Development
 
+The walkthrough source is `docs/demo/overview.html`. Open it locally to preview or pause it.
+To regenerate the GIF, MP4 and poster, run `node docs/demo/render.cjs` with Chromium, FFmpeg and
+`playwright-core` available. Set `BROWSER_PATH` and `PLAYWRIGHT_MODULE` if using existing local
+installations. These are optional documentation tools, not harness runtime dependencies.
+
+
 ```bash
-node bin/install.js install --dry-run          # see the plan without writing
-node bin/install.js install --target /tmp/x    # install into a scratch dir
-node bin/install.js list                       # workflows with one-line descriptions
+node --test                                               # transforms + install/uninstall per target
+node bin/install.js install -t codex,claude --dry-run       # see the plan without writing
+node bin/install.js install -t codex -g --home /tmp/h       # global install into a scratch home
+node bin/install.js install -t opencode --dest /tmp/x       # skills into a scratch folder
+node bin/install.js list                                    # skills, explicit-only marked
 for s in skills/*/; do python3 skills/skill-creator/scripts/quick_validate.py "$s"; done
 ```
 
-The repo root doubles as the plugin root, so `cp -r . <somewhere>/.agents/plugins/skills` is a
+The repo root doubles as the plugin root, so `cp -r . <somewhere>/.agents/plugins/normalskills` is a
 valid install and the installer is a convenience, not a build step. Keep it that way: anything
 that only works after running the installer is a layout the plugin can't express.
 
@@ -341,6 +480,11 @@ MIT (see `LICENSE`), **except**:
 - `skills/problem-solving/` — derived from [microsoft/amplifier](https://github.com/microsoft/amplifier), MIT
 - `skills/scenario/` and `skills/sumup/` — adapted from AgentKit (MIT); `scenario` traces back to
   [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch), MIT
+- `skills/research`, `research-prompt`, `security`, `databases`, `backend-development`, `explain`,
+  `predict` — adapted from AgentKit (MIT); see `NOTICE.md` for the upstreams
+- `skills/web-testing/` — adapted from AgentKit, Apache-2.0; see `skills/web-testing/NOTICE`
+- `skills/debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT); the
+  AgentKit source declares no license, see `NOTICE.md`
 
 Read `NOTICE.md` before redistributing or publishing. Note that some hosts ship their own
 `skill-creator`; two skills with the same name compete for the same triggers, so drop or rename
