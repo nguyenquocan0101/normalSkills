@@ -107,6 +107,25 @@ may keep their old name. Flat-host skill names such as `$plan` and `$orchestrati
 
 ## Install
 
+### Requirements
+
+- Node.js 16 or newer, with npm/npx available in the same terminal.
+- The `npx github:...` shorthand also needs Git available to npm. On macOS, check `git --version`;
+  an executable on PATH is not enough if it only opens a missing developer-tools prompt.
+- Python is optional and only used by Antigravity's simplify hook.
+
+### macOS or a machine without Git
+
+Download the package directly instead of asking npm to resolve a Git repository:
+
+```bash
+npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex
+```
+
+Replace `codex` with your host (`claude`, `opencode`, `copilot`, `orca`, `agy` or
+`antigravity-ide`); add `--scope global` for all projects. Run it from the project you want the
+skills in. This route still needs Node/npm and network access, but does not need Git or an SSH key.
+
 ### From GitHub
 
 ```bash
@@ -125,6 +144,24 @@ per host; installing both makes every skill show up twice.
 
 A note on `npx` and a wrong repo name: it prints **nothing at all** and exits, which reads as a
 successful no-op rather than an error. If you see no banner, the repo path is wrong.
+
+### Installation errors
+
+`ENOENT` / `errno -2` / "No such file or directory" means an executable or path could not be
+found. The line after `syscall` and the reported `path` identify what is missing; the number alone
+does not identify the cause.
+
+| Error detail | What to check |
+|---|---|
+| `spawn git`, `path git` | Run `git --version` in that terminal, or use the direct tarball command above |
+| `env: node: No such file or directory` | Node is not on that terminal's PATH; confirm `node --version` and `npm --version` |
+| `Cannot find module .../bin/install.js` after cloning | Use the real clone path; the example `node normalSkills/bin/install.js ...` is run from its parent directory |
+| `choose --target ...` | Select an explicit host; a shared `.agents/` directory is intentionally ambiguous |
+
+The tarball route was verified with a fresh npm cache and an intentionally unavailable Git
+executable on Windows. This checks its Git independence; it is not a claim of native macOS testing.
+When reporting a failure, include the exact command, operating system and the complete error
+block containing `code`, `syscall` and `path`, with private information removed.
 
 ### From a local clone
 
