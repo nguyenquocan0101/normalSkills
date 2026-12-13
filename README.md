@@ -23,12 +23,16 @@ available as GIF, MP4 and a local HTML preview with pause/play.*
 The commands below work without Git (including on macOS); Node.js and npm/npx are required.
 Replace `codex` with your host: `claude`, `opencode`, `copilot`, `orca`, `agy` or `antigravity-ide`.
 
+`--allow-remote=all` explicitly permits the package URL for this command. npm 12 blocks remote
+URL packages by default; the flag does not change your global npm configuration. See
+[npm's allow-remote documentation](https://docs.npmjs.com/cli/using-npm/config/#allow-remote).
+
 ### This project only — cài riêng cho dự án
 
 Open a terminal **inside the project directory**, then run:
 
 ```bash
-npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope project
+npx --yes --allow-remote=all --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope project
 ```
 
 This installs into the selected host's configuration in that project. Other projects are unaffected.
@@ -36,19 +40,19 @@ This installs into the selected host's configuration in that project. Other proj
 ### Personal account, all projects — cài cá nhân cho mọi dự án
 
 ```bash
-npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope global
+npx --yes --allow-remote=all --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex --scope global
 ```
 
 This installs into your user profile for the selected host. Run it from any directory; it does
 not write skills into the current project. Choose one scope per host to avoid duplicate skills.
 Start a new agent session after installing.
 
-### GitHub shorthand (Git required)
+### GitHub package route (Git required)
 
 ```bash
-npx github:nguyenquocan0101/normalSkills install --target codex --scope project
-npx github:nguyenquocan0101/normalSkills install --target claude,opencode,copilot   # this project
-npx github:nguyenquocan0101/normalSkills install --target orca --dry-run           # print what goes where
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills install --target codex --scope project
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills install --target claude,opencode,copilot   # this project
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills install --target orca --dry-run           # print what goes where
 ```
 
 
@@ -129,7 +133,7 @@ may keep their old name. Flat-host skill names such as `$plan` and `$orchestrati
 ### Requirements
 
 - Node.js 16 or newer, with npm/npx available in the same terminal.
-- The `npx github:...` shorthand also needs Git available to npm. On macOS, check `git --version`;
+- The GitHub package route also needs Git available to npm. On macOS, check `git --version`;
   an executable on PATH is not enough if it only opens a missing developer-tools prompt.
 - Python is optional and only used by Antigravity's simplify hook.
 
@@ -138,7 +142,7 @@ may keep their old name. Flat-host skill names such as `$plan` and `$orchestrati
 Download the package directly instead of asking npm to resolve a Git repository:
 
 ```bash
-npx --yes --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex
+npx --yes --allow-remote=all --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target codex
 ```
 
 Replace `codex` with your host (`claude`, `opencode`, `copilot`, `orca`, `agy` or
@@ -148,8 +152,8 @@ skills in. This route still needs Node/npm and network access, but does not need
 ### From GitHub
 
 ```bash
-npx github:nguyenquocan0101/normalSkills install --target <host>                  # this project only
-npx github:nguyenquocan0101/normalSkills install --target <host> --scope global   # every project
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills install --target <host>                  # this project only
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills install --target <host> --scope global   # every project
 ```
 
 `<host>` is one or more of `agy`, `antigravity-ide`, `claude`, `codex`, `opencode`, `copilot`,
@@ -161,8 +165,9 @@ For Antigravity, `--scope global` installs into `~/.gemini/config/plugins/normal
 the IDE read for every workspace — so nothing appears inside the project, by design. Pick one scope
 per host; installing both makes every skill show up twice.
 
-A note on `npx` and a wrong repo name: it prints **nothing at all** and exits, which reads as a
-successful no-op rather than an error. If you see no banner, the repo path is wrong.
+These commands name both the package and its `normalskills` executable explicitly. Prefer the
+direct tarball route if Git resolution or executable inference fails; copying only a repository
+URL into the command position is not the same as specifying `--package=...`.
 
 ### Installation errors
 
@@ -172,13 +177,17 @@ does not identify the cause.
 
 | Error detail | What to check |
 |---|---|
+| `EALLOWREMOTE`, fetching packages of type "remote" disabled | Use `npx --yes --allow-remote=all --package=... normalskills ...`; the flag must precede the command name |
+| `EALLOWGIT`, fetching Git dependencies disabled | Prefer the Git-free tarball command, or explicitly opt into Git for that invocation with `--allow-git=all` |
 | `spawn git`, `path git` | Run `git --version` in that terminal, or use the direct tarball command above |
 | `env: node: No such file or directory` | Node is not on that terminal's PATH; confirm `node --version` and `npm --version` |
 | `Cannot find module .../bin/install.js` after cloning | Use the real clone path; the example `node normalSkills/bin/install.js ...` is run from its parent directory |
 | `choose --target ...` | Select an explicit host; a shared `.agents/` directory is intentionally ambiguous |
 
-The tarball route was verified with a fresh npm cache and an intentionally unavailable Git
-executable on Windows. This checks its Git independence; it is not a claim of native macOS testing.
+The tarball route was verified on Windows with npm 10.9.8 and npm 12.2.3, using fresh npm caches
+and an intentionally unavailable Git executable. On npm 12, `--allow-remote=none` reproduced
+`EALLOWREMOTE`; the same installation succeeded with `--allow-remote=all`. This checks npm policy
+handling and Git independence; it is not a claim of native macOS testing.
 When reporting a failure, include the exact command, operating system and the complete error
 block containing `code`, `syscall` and `path`, with private information removed.
 
@@ -239,8 +248,8 @@ Antigravity, four checks, about two minutes, worth doing once per machine:
 ### Uninstall
 
 ```bash
-npx github:nguyenquocan0101/normalSkills uninstall --target <host>                  # project install
-npx github:nguyenquocan0101/normalSkills uninstall --target <host> --scope global   # global install
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills uninstall --target <host>                  # project install
+npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/normalSkills normalskills uninstall --target <host> --scope global   # global install
 ```
 
 Pass the same `--target` and `--scope` you installed with, or it looks in the wrong place and

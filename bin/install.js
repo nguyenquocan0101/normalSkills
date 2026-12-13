@@ -443,9 +443,12 @@ function writeHooks(plan, opts) {
 function help() {
   console.log(`normalSkills — install agent workflows where each host loads them
 
-  npx github:nguyenquocan0101/normalSkills install --target <host> [--scope project|global] [options]
-  npx github:nguyenquocan0101/normalSkills uninstall --target <host> [--scope project|global]
-  npx github:nguyenquocan0101/normalSkills list
+  npx --yes --allow-remote=all --package=https://codeload.github.com/nguyenquocan0101/normalSkills/tar.gz/refs/heads/main normalskills install --target <host> [--scope project|global] [options]
+  normalskills uninstall --target <host> [--scope project|global]
+  normalskills list
+
+The URL opt-in applies only to this npx invocation (required by npm 12).
+For list/uninstall, use the same npx prefix above and change the command after normalskills.
 
 Targets (comma-separate several)
 ${Object.entries(HOSTS).map(([k, h]) => `  ${k.padEnd(17)} ${h.label}`).join("\n")}
