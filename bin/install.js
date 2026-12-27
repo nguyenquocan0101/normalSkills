@@ -80,6 +80,7 @@ function parseArgs(argv) {
     else if (a === "--no-hooks") opts.hooks = false;
     else if (a === "--python") opts.python = value(++i, a);
     else if (a === "--no-anim") opts.anim = false;
+    else if (a === "--verbose" || a === "-v") opts.verbose = true;
     else if (a === "--plugin" || a === "--flat") fail(`${a} was removed — the layout now follows --target (agy uses the plugin layout)`);
     else if (a === "--help" || a === "-h") opts.command = "help";
     else rest.push(a);
@@ -99,21 +100,43 @@ function parseArgs(argv) {
   return opts;
 }
 
-/** A shared .agents directory alone is ambiguous across hosts. */
-function detectTarget(cwd) {
-  const candidates = [];
+/** Hosts this project already shows signs of, each with the path that gave it away. */
+function detectHosts(cwd) {
+  const found = [];
+  const has = (...parts) => fs.existsSync(path.join(cwd, ...parts));
   for (const [folder, host] of [[".codex", "codex"], [".claude", "claude"], [".opencode", "opencode"]]) {
-    if (fs.existsSync(path.join(cwd, folder))) candidates.push(host);
+    if (has(folder)) found.push({ host, sign: folder });
   }
-  if (fs.existsSync(path.join(cwd, ".github", "copilot-instructions.md")) || fs.existsSync(path.join(cwd, ".github", "skills"))) candidates.push("copilot");
+  const copilot = [".github/copilot-instructions.md", ".github/skills"].find((p) => has(p));
+  if (copilot) found.push({ host: "copilot", sign: copilot });
+  // A shared .agents directory alone is ambiguous across hosts; only this collection's plugin counts.
   for (const folder of [".agents", ".agent", "_agents"]) {
-    if (["normalskills", "skills"].some(name => fs.existsSync(path.join(cwd, folder, "plugins", name, "plugin.json")))) {
-      candidates.push("agy");
-      break;
-    }
+    const name = ["normalskills", "skills"].find((n) => has(folder, "plugins", n, "plugin.json"));
+    if (name) { found.push({ host: "agy", sign: `${folder}/plugins/${name}` }); break; }
   }
-  if (candidates.length === 1) return candidates[0];
-  fail("choose --target codex|claude|opencode|copilot|orca|agy|antigravity-ide; the project does not identify one unambiguous host");
+  return found;
+}
+
+/**
+ * Settle which hosts to act on when --target was not given: the one host the project identifies,
+ * or, in a terminal, the ones picked from a list. Anywhere a question cannot be asked (a pipe, CI)
+ * an unclear project is an error naming the flag to pass.
+ */
+async function chooseTargets(cwd, verb) {
+  const { c, G } = ui;
+  const found = detectHosts(cwd);
+  if (found.length === 1) {
+    ui.log(`  ${c.green(G.ok)} detected ${c.bold(HOSTS[found[0].host].label)}  ${c.gray("found " + found[0].sign)}`);
+    return [found[0].host];
+  }
+  if (!ui.interactive) fail("choose --target codex|claude|opencode|copilot|orca|agy|antigravity-ide; the project does not identify one unambiguous host");
+  const sign = new Map(found.map((f) => [f.host, f.sign]));
+  const picked = await ui.pick(
+    found.length ? `This project has several agents. ${verb} for which?` : `No agent detected in this project. ${verb} for which?`,
+    Object.keys(HOSTS).map((host) => ({ value: host, label: HOSTS[host].label, hint: sign.has(host) ? "found " + sign.get(host) : "", checked: sign.has(host) })),
+  );
+  if (!picked.length) fail("no agent chosen");
+  return picked;
 }
 
 function context(opts) {
@@ -499,7 +522,7 @@ ${Object.entries(HOSTS).map(([k, h]) => `  ${k.padEnd(17)} ${h.label}`).join("\n
   aliases: antigravity=agy, claude-code=claude, vscode=copilot
 
 Options
-  --target, -t <h>  host to install for (default: detect one host, otherwise require --target); --host is an alias
+  --target, -t <h>  host to install for (default: the one host the project shows; otherwise a list to pick from, or an error outside a terminal); --host is an alias
   --scope <s>       project (default) or global; -g / --global = --scope global
   --dry-run, -n     print what goes where, change nothing
   --skills a,b,c    only these skills (narrows install-profile.json)
@@ -510,6 +533,7 @@ Options
   --force, -f       replace files this tool did not install
   --dest <dir>      install the skills into this folder instead of the host's (one target)
   --home <dir>      treat <dir> as the home folder for global paths (testing)
+  --verbose, -v     list every skill on its own line, with its note
   --no-anim         plain output (also SKILLS_NO_ANIM=1; NO_COLOR=1 drops colour)
 
 install-profile.json picks the skills per target and which run only when invoked by name.
@@ -533,10 +557,18 @@ function report(plan, result, opts, ctx) {
   ui.section(`${h.label}  ${c.gray(`--target ${plan.target} --scope ${plan.scope}`)}`);
   const readers = (h.alsoReadBy && h.alsoReadBy[plan.scope]) || [];
   ui.info(`skills ${G.arrow} ${c.cyan(shown(plan.skillsRoot, ctx))}${readers.length ? c.gray(`  (also read by ${readers.join(", ")})`) : ""}`);
-  for (const s of plan.skills) {
+  // Installed skills are summed up so the banner stays on screen; a skipped one always gets its own
+  // line, because that is the one that needs reading. --verbose lists every skill.
+  const installed = plan.skills.filter((s) => s.status === "ok");
+  for (const s of opts.verbose ? plan.skills : plan.skills.filter((x) => x.status !== "ok")) {
     const mark = s.status === "ok" ? c.green(G.ok) : c.yellow(G.skip);
     const handoff = s.handoff ? c.yellow(`  called by ${s.handoff.join(", ")}; invoke it by name there`) : "";
     ui.log(`    ${mark} ${c.bold(s.name.padEnd(22))}${c.gray(s.note || "")}${handoff}`);
+  }
+  if (!opts.verbose && installed.length) {
+    const explicit = installed.filter((s) => s.explicit).length;
+    ui.log(`    ${c.green(G.ok)} ${c.bold(installed.length + " skill(s)")}${explicit ? c.gray(`  ${explicit} marked * run only when you call them by name`) : ""}`);
+    for (const line of ui.wrap(installed.map((s) => s.name + (s.explicit ? "*" : "")), 6)) ui.log(`      ${c.gray(line)}`);
   }
   const gone = (plan.legacy || []).filter((l) => l.files.length);
   if (gone.length) {
@@ -567,7 +599,7 @@ function report(plan, result, opts, ctx) {
 async function install(opts, ctx) {
   const { c } = ui;
   await ui.banner(pkgVersion(), "developer workflows · plan → cook → verify → handoff");
-  if (!opts.targets.length) opts.targets = [detectTarget(ctx.cwd)];
+  if (!opts.targets.length) { opts.targets = await chooseTargets(ctx.cwd, "Install"); ui.log(); }
   if (opts.dryRun) ui.note("dry run — nothing will be written");
 
   const plans = opts.targets.map((t) => planTarget(t, opts, ctx));
@@ -600,8 +632,8 @@ async function install(opts, ctx) {
 }
 
 async function uninstall(opts, ctx) {
-  if (!opts.targets.length) opts.targets = [detectTarget(ctx.cwd)];
   ui.log();
+  if (!opts.targets.length) opts.targets = await chooseTargets(ctx.cwd, "Uninstall");
   for (const target of opts.targets) {
     const host = HOSTS[target];
     const base = opts.dest ? path.resolve(opts.dest) : host.base[opts.scope](ctx);

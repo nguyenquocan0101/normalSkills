@@ -125,6 +125,13 @@ AgentKit kit's own license text before publishing.
   declares no license. The challenge questions and red/green checks follow its
   `references/challenge-framework.md` in reworded form — resolve that before publishing.
 
+## Installer banner
+
+`bin/banner-art.js` is generated from this project's own banner artwork, which is not stored in
+the repository. The small marks around the title depict the logos of other agents and AI
+products; they are decoration, each is the trademark of its owner, and their presence does not
+mean the installer supports that product or that its owner endorses this project.
+
 ## Everything else
 
 `SKILL.md` at the root, `skills/n-brainstorm`, `n-spec`, `n-plan`, `n-cook`, `n-fix`, `n-cicd` (with its

@@ -143,7 +143,9 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
 - **The simplify hook actually fires on Antigravity** — it reads `TargetFile`, matches
   `multi_replace_file_content`, emits valid `injectSteps`, and triggers once per run.
 - **Review subagents are read-only by allowlist** (`scout`, `plan-reviewer`, `code-reviewer`).
-- **Animated installer** — banner, spinners, progress bar, summary box; plain output in CI.
+- **Animated installer** — a pixel-art banner with the agent marks circling the title, spinners,
+  progress bar, summary box; plain output in CI. Installed skills are summed up in a few lines
+  (`--verbose` lists each one).
 
 ---
 
@@ -185,7 +187,7 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
 
 `<host>` is one or more of `agy`, `antigravity-ide`, `claude`, `codex`, `opencode`, `copilot`,
 `orca`, comma-separated. Leave it out only when the project has one unambiguous host configuration; otherwise the
-installer asks for `--target`. A shared `.agents/` folder alone does not identify a host.
+installer shows a list to pick from (outside a terminal, such as CI, it stops and asks for `--target`). A shared `.agents/` folder alone does not identify a host.
 `-g` is short for `--scope global`.
 
 For Antigravity, `--scope global` installs into `~/.gemini/config/plugins/normalskills/`, which the CLI and
@@ -329,6 +331,7 @@ normalskills install [options]
   --force, -f       replace files this tool did not install
   --dest <dir>      install the skills into this folder instead of the host's (one target)
   --home <dir>      use <dir> as the home folder for global paths (testing)
+  --verbose, -v     list every skill on its own line, with its note
   --no-anim         plain output, no animation (also SKILLS_NO_ANIM=1; NO_COLOR=1 drops colour)
 
 normalskills uninstall  remove what install wrote (same --target / --scope)

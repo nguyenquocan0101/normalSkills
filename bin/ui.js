@@ -10,6 +10,8 @@
  * so piping the installer into a log file yields plain, readable lines.
  */
 
+const art = require("./pixel-art");
+
 const out = process.stdout;
 const env = process.env;
 
@@ -73,6 +75,9 @@ let cursorHidden = false;
 function hideCursor() {
   if (animate && !cursorHidden) { out.write("\x1b[?25l"); cursorHidden = true; }
 }
+function hideCursorAlways() {
+  if (!cursorHidden) { out.write("\x1b[?25l"); cursorHidden = true; }
+}
 function showCursor() {
   if (cursorHidden) { out.write("\x1b[?25h"); cursorHidden = false; }
 }
@@ -86,11 +91,48 @@ const log = (s = "") => out.write(s + "\n");
 // ------------------------------------------------------------------- pieces
 
 const LOGO = ["normalSkills", "PORTABLE DEVELOPER WORKFLOWS"];
+/**
+ * The pixel banner needs a real terminal with 256 colours or more and room for the artwork; a pipe,
+ * a log file or NO_COLOR gets the plain text one. Animated, the marks travel once round the title
+ * and settle while the picture is swept in from the left; otherwise (--no-anim, a short window)
+ * the settled picture is printed once.
+ */
+const colourDepth = () => (truecolor ? 24 : out.getColorDepth ? out.getColorDepth() : 4);
+const pixelBannerFits = () => isTTY && unicode && color && colourDepth() >= 8 && (out.columns || 0) - 4 >= art.MIN_COLS;
+
+async function pixelBanner() {
+  const cols = Math.min(out.columns - 4, art.FULL_COLS), depth = colourDepth();
+  const frame = (turn) => art.cells(art.scene(cols, turn));
+  const still = frame(0);
+  if (!animate || (out.rows || 0) < still.length + 4) {
+    for (const row of still) log("  " + art.paint(row, depth));
+    return;
+  }
+  const frames = 64, sweep = 14, edge = 8, shade = ["░", "▒", "▓"];
+  const unseen = { ch: " ", fg: null };
+  for (let f = 0; f <= frames; f++) {
+    const rows = f === frames ? still : frame(-Math.pow(1 - f / frames, 3));
+    const head = f >= sweep ? Infinity : Math.round(((cols + edge) * (f + 1)) / sweep);
+    const lines = rows.map((row) => {
+      const shown = head === Infinity ? row : row.map((cell, x) => {
+        if (x < head - edge) return cell;
+        if (x >= head) return unseen;
+        return cell.ch === " " ? unseen : { ch: shade[Math.floor(Math.random() * shade.length)], fg: art.GOLD };
+      });
+      return `\r\x1b[2K  ${art.paint(shown, depth)}\n`;
+    });
+    out.write((f ? `\x1b[${rows.length}A` : "") + lines.join(""));
+    await sleep(38);
+  }
+}
 
 async function banner(version, tagline) {
   hideCursor();
   log();
-  if (unicode && width() >= 50) {
+  if (pixelBannerFits()) {
+    await pixelBanner();
+    log();
+  } else if (unicode && width() >= 50) {
     for (let i = 0; i < LOGO.length; i++) {
       log("  " + gradient(LOGO[i], i, LOGO.length));
       await sleep(35);
@@ -177,11 +219,79 @@ function box(title, lines, tone = "green") {
   showCursor();
 }
 
+/** Words joined with ", " into lines that fit the terminal after `indent` columns. */
+function wrap(words, indent) {
+  const lines = [];
+  for (const word of words) {
+    const last = lines[lines.length - 1];
+    if (last !== undefined && indent + last.length + 2 + word.length <= width()) lines[lines.length - 1] = last + ", " + word;
+    else lines.push(word);
+  }
+  return lines;
+}
+
+/**
+ * Ask which of `items` ({ value, label, hint, checked }) to use: arrows or j/k move, space ticks,
+ * enter confirms (the highlighted row, when nothing is ticked). Resolves to the chosen values, in
+ * list order. The list is replaced by one line naming the choice once it is made.
+ */
+function pick(question, items) {
+  const stdin = process.stdin;
+  const ticked = items.map((it) => !!it.checked);
+  let at = Math.max(0, ticked.indexOf(true));
+  const wide = Math.max(...items.map((it) => it.label.length));
+  const lines = () => [
+    `  ${c.cyan("?")} ${c.bold(question)}`,
+    ...items.map((it, i) => {
+      const box = ticked[i] ? c.green(unicode ? "◉" : "(x)") : c.gray(unicode ? "◯" : "( )");
+      const label = it.label.padEnd(wide + 2);
+      return `  ${i === at ? c.cyan(G.arrow) : " "} ${box} ${i === at ? c.bold(label) : label}${c.gray(it.hint || "")}`;
+    }),
+    c.gray(`    ${unicode ? "↑↓" : "up/down"} move ${G.dot} space select ${G.dot} enter confirm`),
+  ];
+  let drawn = 0;
+  const draw = () => {
+    const out_ = lines();
+    out.write((drawn ? `\x1b[${drawn}A` : "") + out_.map((l) => `\r\x1b[2K${l}\n`).join(""));
+    drawn = out_.length;
+  };
+  return new Promise((resolve) => {
+    hideCursorAlways();
+    stdin.setRawMode(true);
+    stdin.resume();
+    draw();
+    const finish = () => {
+      if (!ticked.includes(true)) ticked[at] = true;
+      stdin.off("data", onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+      const chosen = items.filter((_, i) => ticked[i]);
+      out.write(`\x1b[${drawn}A\x1b[0J  ${c.green(G.ok)} ${c.bold(chosen.map((it) => it.label).join(", "))}\n`);
+      if (!animate) showCursor();
+      resolve(chosen.map((it) => it.value));
+    };
+    // One read can carry several keys (a paste, a fast typist), so take them one at a time.
+    const onData = (buf) => {
+      for (const key of buf.toString().match(/\x1b\[[A-Z]|[\s\S]/g) || []) {
+        if (key === "\x03" || key === "\x1b") { stdin.setRawMode(false); showCursor(); out.write("\n"); process.exit(130); }
+        if (key === "\r" || key === "\n") return finish();
+        if (key === "\x1b[A" || key === "k") at = (at + items.length - 1) % items.length;
+        else if (key === "\x1b[B" || key === "j") at = (at + 1) % items.length;
+        else if (key === " ") ticked[at] = !ticked[at];
+      }
+      draw();
+    };
+    stdin.on("data", onData);
+  });
+}
+
 const note = (s) => log(`  ${c.yellow(G.warn)} ${s}`);
 const info = (s) => log(`  ${c.gray(G.dot)} ${s}`);
 
 module.exports = {
-  c, G, banner, spin, section, progress, box, note, info, log, showCursor,
+  c, G, banner, wrap, pick, spin, section, progress, box, note, info, log, showCursor,
   disableAnimation() { animate = false; },
   get animated() { return animate; },
+  /** A person is at the keyboard, so a question can be asked. */
+  interactive: isTTY && !!process.stdin.isTTY && !env.CI,
 };
