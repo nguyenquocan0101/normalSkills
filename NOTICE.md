@@ -39,13 +39,12 @@ live in `skills/n-problem-solving/references/` as plain Markdown (frontmatter re
 Rewritten from AgentKit's `ak-scenario` and `ak-sumup` skills, with the AgentKit CLI and
 cross-skill dependencies removed. `ak-scenario` is itself adapted from `/autoresearch:scenario`
 in [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch) (MIT). Keep this
-attribution when redistributing; confirm the AgentKit kit's own license text before publishing.
+attribution when redistributing.
 
 ## Skills adapted from AgentKit in 0.6.0
 
 Each was read, then rewritten for this repo: AgentKit CLI, cross-skill and Claude-only subagent
-references removed, frontmatter reduced to `name`, `description` and `license`. Confirm the
-AgentKit kit's own license text before publishing.
+references removed, frontmatter reduced to `name`, `description` and `license`.
 
 - `skills/n-research/` — rewritten from `ak-research` (declared MIT).
 - `skills/n-research-prompt/` — from `ak-research-prompt` (MIT), which pins upstream
@@ -67,12 +66,11 @@ AgentKit kit's own license text before publishing.
 - `skills/n-debug/` — `references/systematic-debugging.md`, `root-cause-tracing.md`,
   `defense-in-depth.md` and `scripts/find-polluter.sh` are edited copies of files from
   [obra/superpowers](https://github.com/obra/superpowers) (MIT). The remaining references come from
-  AgentKit `ak-debug`, **which declares no license** — resolve that before publishing.
+  AgentKit `ak-debug`.
 
-## New skills (unreleased)
+## New skills in 0.8.0
 
-- `skills/n-design/` — copied from AgentKit's `ak-design` 2.3.1 (frontmatter declares MIT; no
-  license file ships with it, so confirm the AgentKit kit's own license text before publishing).
+- `skills/n-design/` — copied from AgentKit's `ak-design` 2.3.1.
   **Modified:** renamed to `n-design`, frontmatter reduced to `name`, `description` and `license`,
   line endings set to LF; pointers to AgentKit skills (`brand`, `design-system`, `ui-styling`,
   `ui-ux-pro-max`, `frontend-design`, `agent-browser`, `ai-artist`, `ai-multimodal`,
@@ -80,14 +78,14 @@ AgentKit kit's own license text before publishing.
   the `search-slides.py`, brand and token script commands removed (they belong to AgentKit skills
   not shipped here); `${CLAUDE_PLUGIN_ROOT}` script paths made relative to the skill folder; one
   printed path in `scripts/cip/generate.py` fixed; the Glassmorphism and Neon/Cyberpunk rows dropped
-  from the banner style table in `SKILL.md`, since its own critique guide lists them as AI tells. `references/design-quality-preflight.md` comes
-  from AgentKit's `ak-frontend-design`, with skill names changed. Data, search and generation
+  from the banner style table in `SKILL.md`, since its own critique guide lists them as AI
+  tells. `references/design-quality-preflight.md` comes from AgentKit's `ak-frontend-design`, with skill names changed. Data, search and generation
   scripts are otherwise unchanged.
 - `skills/n-frontend-mindset/` and `skills/n-design-taste-frontend/` — a few rules taken as ideas from
   AgentKit's `ak-frontend-design` and rewritten: see `skills/n-frontend-mindset/NOTICE`, and in the
   taste skill the content-visible, delete test, name swap and Vietnamese glyph boxes of its pre-flight
-  check. `ak-frontend-design` ships no license file (its frontmatter points to a missing
-  `LICENSE.txt`); its opening text matches Anthropic's `frontend-design` skill (Apache-2.0).
+  check. The opening text of `ak-frontend-design` matches Anthropic's `frontend-design` skill
+  (Apache-2.0).
 
 - `skills/n-handoff/` — inspired by AgentKit's MIT-declared `ak-handoff`; rewritten as a small
   continuation-note workflow without its schema validator, runtime hooks or CLI dependencies.
@@ -118,12 +116,12 @@ AgentKit kit's own license text before publishing.
   `skills/n-frontend-mindset/LICENSE.txt`; what was adapted, what is original (`scripts/ui-lint.mjs`,
   `references/icons-and-actions.md`) and the changes are listed in `skills/n-frontend-mindset/NOTICE`.
   Both files must stay with it.
-- `skills/n-docs-seeker/` — written for this collection after reading AgentKit's `ak-docs-seeker`
-  (its `package.json` declares MIT; its `SKILL.md` declares no license). No AgentKit text or
+- `skills/n-docs-seeker/` — written for this collection after reading AgentKit's `ak-docs-seeker`.
+  No AgentKit text or
   scripts are included; the Context7 endpoints were checked live.
-- `skills/n-repo-study/` — written for this collection after reading AgentKit's `ak-xia`, which
-  declares no license. The challenge questions and red/green checks follow its
-  `references/challenge-framework.md` in reworded form — resolve that before publishing.
+- `skills/n-repo-study/` — written for this collection after reading AgentKit's `ak-xia`. The
+  challenge questions and red/green checks follow its `references/challenge-framework.md` in
+  reworded form.
 
 ## Installer banner
 

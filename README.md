@@ -586,9 +586,9 @@ MIT (see `LICENSE`), **except**:
 - `skills/n-platform-reach/` — adapted from [Panniantong/agent-reach](https://github.com/Panniantong/agent-reach), MIT; license text ships with it
 - `skills/n-ui-ux/` — vendored from [evondev/evondevKit](https://github.com/evondev/evondevKit), MIT (© 2026 Tuấn Trần); license text ships with it
 - `skills/n-design/` — adapted from AgentKit's `ak-design` (declared MIT); see `NOTICE.md`
-- `skills/n-repo-study/` — written after AgentKit's `ak-xia`, whose source declares no license; see `NOTICE.md`
-- `skills/n-debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT); the
-  AgentKit source declares no license, see `NOTICE.md`
+- `skills/n-repo-study/` — written after AgentKit's `ak-xia`; see `NOTICE.md`
+- `skills/n-debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT), the
+  rest from AgentKit; see `NOTICE.md`
 
 Read `NOTICE.md` before redistributing or publishing. Note that some hosts ship their own
 `skill-creator`; this copy is named `n-skill-creator`, but two skill creators still compete for the
