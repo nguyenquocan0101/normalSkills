@@ -94,7 +94,7 @@ Limits worth designing around, observed in public captures rather than stated in
   plugin hooks are the same on every surface, which is why this collection ships its hook in the
   plugin.
 
-`../hooks/` in this collection ships a working example: the simplify trigger `cook` Step 3 reads.
+`../hooks/` in this collection ships a working example: the simplify trigger `n-cook` Step 3 reads.
 
 ## Antigravity: everything else worth knowing here
 
@@ -116,10 +116,11 @@ Limits worth designing around, observed in public captures rather than stated in
   collection's three review roles declare `[view_file, grep_search, run_command]`; see
   `../agents/README.md` for the one-minute check that your build honours it.
 - Nested skill folders (a `SKILL.md` inside another skill's directory) are not a documented
-  discovery path, so no skill here contains another `SKILL.md`. `problem-solving`'s techniques
+  discovery path, so no skill here contains another `SKILL.md`. `n-problem-solving`'s techniques
   live in its `references/` folder as plain Markdown.
-- Plugin skills are invoked as `/<plugin>:<skill>` — `/normalskills:plan`, `/normalskills:fix` for this
-  collection — so they don't collide with built-in commands or with another plugin's `fix`.
+- Plugin skills are invoked as `/<plugin>:<skill>` — `/normalskills:n-plan`, `/normalskills:n-fix` for this
+  collection — so they don't collide with built-in commands or with another plugin's `fix`. Every
+  skill name also starts with `n-`, which keeps the bare names (`/n-plan`) clear of them too.
   `agy plugin validate` reports how a plugin was read.
 - Rules live in `.agents/rules/` and `~/.gemini/GEMINI.md`, and workflow markdown files are capped
   at **12,000 characters each**. A `SKILL.md` body over **24,000 bytes** is a problem in two
@@ -151,7 +152,7 @@ Sources:
 
 | Host | Docs | Probe (2026-11-21) |
 |---|---|---|
-| agy 1.5.13, Antigravity IDE | [skills](https://antigravity.google/docs/skills), [plugins](https://antigravity.google/docs/plugins) (IDE and CLI both read `.agents/plugins/` and `~/.gemini/config/plugins/`), [rules](https://antigravity.google/docs/rules), [customization discovery](https://antigravity.google/docs/customization-discovery) | `agy plugin validate --json` on a project install: 22 skills, 10 agents, 1 rule, 1 hook; `skill-creator` body 33,512 B → "only the first 24000 are loaded". The IDE has no CLI lister; same skill and plugin folders per the docs. Its rules tab names only workspace rules, `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md` and `~/.gemini/config/rules/`; the one IDE plugin on this machine has no `rules/` to compare with. |
+| agy 1.5.13, Antigravity IDE | [skills](https://antigravity.google/docs/skills), [plugins](https://antigravity.google/docs/plugins) (IDE and CLI both read `.agents/plugins/` and `~/.gemini/config/plugins/`), [rules](https://antigravity.google/docs/rules), [customization discovery](https://antigravity.google/docs/customization-discovery) | `agy plugin validate --json` on a project install: 22 skills, 10 agents, 1 rule, 1 hook; `n-skill-creator` body 33,512 B → "only the first 24000 are loaded". The IDE has no CLI lister; same skill and plugin folders per the docs. Its rules tab names only workspace rules, `~/.gemini/AGENTS.md`, `~/.gemini/GEMINI.md` and `~/.gemini/config/rules/`; the one IDE plugin on this machine has no `rules/` to compare with. |
 | Claude Code 2.1.329 | [skills](https://code.claude.com/docs/en/skills), [memory](https://code.claude.com/docs/en/memory) | `claude -p --output-format stream-json` init message: all 22 skills and slash commands; `scout` and `plan-reviewer` among agents. |
 | Codex CLI 0.171.0 | [skills](https://developers.openai.com/codex/skills) (repo `.agents/skills` up to the root, user `$HOME/.agents/skills`, `openai.yaml` policy), [AGENTS.md](https://developers.openai.com/codex/guides/agents-md) | `codex debug prompt-input`: the 11 auto skills listed, the 10 explicit-only ones absent, the rules block present. User scope resolves to the real profile's `.agents/skills` on Windows regardless of `HOME`. |
 | opencode 2.3.0 | [skills](https://opencode.ai/docs/skills/) (also reads `.claude/skills` and `.agents/skills`; `disable-model-invocation`), [instructions](https://opencode.ai/docs/rules/) | Not confirmed: `opencode api --standalone skill.list` returned an empty list in every folder, including ones with skills, and the free model quota was used up. Docs only. |

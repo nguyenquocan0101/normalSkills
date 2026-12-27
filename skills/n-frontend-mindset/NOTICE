@@ -1,0 +1,23 @@
+n-frontend-mindset
+
+Portions of this skill are adapted from:
+
+- impeccable, https://github.com/pbakaus/impeccable (Apache License 2.0), by Paul Bakaus.
+  The register split, the absolute bans, the AI-slop test, the colour strategy table, the product
+  register rules and the design-review structure in SKILL.md and references/ follow its skill text,
+  rewritten and condensed.
+- fk-skills, https://github.com/ThinhTP204/fk-skills, commit
+  ad67c46377e42279f2b7561420026110991c814e (Apache License 2.0), by Tran Phu Thinh, a fork of
+  impeccable. references/project-context.md adapts its `setup` and `spec` references (PRODUCT.md
+  and DESIGN.md); the technical check score in references/review-checklist.md adapts its `check`
+  reference.
+
+Changes: text rewritten and shortened for this collection; commands, live mode, hooks and the
+bundled detector of the upstream projects are not included.
+
+Original to this collection: scripts/ui-lint.mjs (a dependency-free detector written from the
+rules above and from this skill's own icon, form-control and WCAG rules),
+references/icons-and-actions.md and the Code structure, Form controls and Icons sections of
+SKILL.md.
+
+The full Apache License 2.0 text is in LICENSE.txt.

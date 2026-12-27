@@ -14,46 +14,56 @@ CI/CD nobody asked for.
 
 | Component | Use it for |
 |---|---|
-| `orchestration` | Coordinate dependent tasks and workers using this collection's skills; integrate and verify results |
-| `code-review` | Review a diff, commit, PR or scoped path without implementing changes |
-| `handoff` | Save workspace state, decisions and next actions for a fresh session/model |
-| `brainstorm` | Explore alternatives before committing, then write a spec and a brainstorm report |
-| `spec` | Write the spec directly — the direction is already decided |
-| `plan` | Research, split into phases, red-team the plan, hand off to `cook` |
-| `cook` | Implement a plan phase by phase, with tests and review gates |
-| `fix` | Scout → reproduce → root-cause gate → fix → regression test → review, for a specific bug |
-| `scenario` | Edge cases before code: 12 dimensions, severity, test anchors for `plan` and `tester` |
-| `sumup` | Recap finished work — outcome, verified vs not, decisions, what is left |
-| `cicd` | Scaffold or audit a Docker → registry → deploy pipeline on the Dokploy (GitHub Actions → DockerHub → Dokploy/VPS) or Azure-K8s (Azure DevOps → DockerHub/ACR → Kubernetes) track |
-| `frontend-mindset` | Product UI: app screens, dashboards, tables, forms, components — and reviewing them |
-| `design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
-| `minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
-| `problem-solving` | The work is stuck and you need a different way to think about it |
-| `skill-creator` | Create, validate, evaluate or improve a skill |
-| `debug` | Investigate incidents, CI failures or performance to a proven cause; hand repairs to `fix` |
-| `security` | Audit secrets, dependencies and vulnerable code; optional threat modelling and guarded fixes |
-| `databases` | PostgreSQL and MongoDB schema, query, index, migration and performance work |
-| `backend-development` | Backend services, APIs, authentication, caching and architecture |
-| `web-testing` | Unit, integration, browser, accessibility and load testing |
-| `research` | Source-backed technical research for a concrete decision |
-| `research-prompt` | Write a focused brief for a researcher or deep-research tool |
-| `explain` | Explain a concept, code path or system at the requested depth |
-| `predict` | Review a proposed change for risks and tradeoffs before implementation |
+| `n-orchestration` | Coordinate dependent tasks and workers using this collection's skills; integrate and verify results |
+| `n-code-review` | Review a diff, commit, PR or scoped path without implementing changes |
+| `n-handoff` | Save workspace state, decisions and next actions for a fresh session/model |
+| `n-brainstorm` | Explore alternatives before committing, then write a spec and a brainstorm report |
+| `n-spec` | Write the spec directly — the direction is already decided |
+| `n-plan` | Research, split into phases, red-team the plan, hand off to `n-cook` |
+| `n-cook` | Implement a plan phase by phase, with tests and review gates |
+| `n-fix` | Scout → reproduce → root-cause gate → fix → regression test → review, for a specific bug |
+| `n-scenario` | Edge cases before code: 12 dimensions, severity, test anchors for `n-plan` and `tester` |
+| `n-sumup` | Recap finished work — outcome, verified vs not, decisions, what is left |
+| `n-cicd` | Scaffold or audit a Docker → registry → deploy pipeline on the Dokploy (GitHub Actions → DockerHub → Dokploy/VPS) or Azure-K8s (Azure DevOps → DockerHub/ACR → Kubernetes) track |
+| `n-frontend-mindset` | Product UI: app screens, dashboards, tables, forms, components — and reviewing them |
+| `n-design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
+| `n-minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
+| `n-ui-ux` | In-app UI the designer's way: brief, 2–3 wireframes to pick from, build, probe at five widths (explicit, Vietnamese) |
+| `n-problem-solving` | The work is stuck and you need a different way to think about it |
+| `n-skill-creator` | Create, validate, evaluate or improve a skill |
+| `n-debug` | Investigate incidents, CI failures or performance to a proven cause; hand repairs to `n-fix` |
+| `n-security` | Audit secrets, dependencies and vulnerable code; optional threat modelling and guarded fixes |
+| `n-databases` | PostgreSQL and MongoDB schema, query, index, migration and performance work |
+| `n-backend-development` | Backend services, APIs, authentication, caching and architecture |
+| `n-web-testing` | Unit, integration, browser, accessibility and load testing |
+| `n-research` | Source-backed technical research for a concrete decision |
+| `n-research-prompt` | Write a focused brief for a researcher or deep-research tool |
+| `n-docs-seeker` | Current, version-correct docs for a library, framework, SDK or CLI |
+| `n-platform-reach` | Read platform content: video subtitles, Reddit, X, GitHub issues/PRs, Chinese platforms (read-only) |
+| `n-repo-study` | Study how another repository implements a feature; adopt, adapt, port or skip |
+| `n-explain` | Explain a concept, code path or system at the requested depth |
+| `n-predict` | Review a proposed change for risks and tradeoffs before implementation |
 
-### Choosing between the three frontend skills
+### Choosing between the frontend skills
 
 They overlap enough that picking by keyword goes wrong, so pick by **what the page is for**:
 
 - Someone is going to *use* it repeatedly — dashboard, settings, table, form, admin tool →
-  `frontend-mindset`.
+  `n-frontend-mindset`.
 - Someone is going to *look at it and decide* — landing page, portfolio, launch page, pricing
-  page, or an existing one that "looks AI-made" → `design-taste-frontend`.
+  page, or an existing one that "looks AI-made" → `n-design-taste-frontend`.
 - The user named the aesthetic — minimal, editorial, Notion-like, document-style, or explicitly
-  rejected the colourful SaaS look → `minimalist-ui`.
+  rejected the colourful SaaS look → `n-minimalist-ui`.
 
-`minimalist-ui` is a look, not a methodology: it pairs with either of the other two rather than
-replacing them. If the brief is a dashboard *in* that aesthetic, read `frontend-mindset` for the
-engineering and `minimalist-ui` for the visual language.
+`n-minimalist-ui` is a look, not a methodology: it pairs with either of the other two rather than
+replacing them. If the brief is a dashboard *in* that aesthetic, read `n-frontend-mindset` for the
+engineering and `n-minimalist-ui` for the visual language.
+
+`n-ui-ux` (vendored from evondevKit, written in Vietnamese) covers the same in-app screens as
+`n-frontend-mindset` but as a full process: a brief, 2–3 wireframes served locally for the user to
+pick, then the build, measured with its `probe.mjs` at several widths. It is explicit-only — route
+to it only when the user calls `/n-ui-ux` or `$n-ui-ux`. Antigravity does not get it: its body is
+over the 24 KB that host loads.
 
 ## Routing procedure
 
@@ -71,15 +81,15 @@ domain references under one primary workflow rather than chaining overlapping wo
    equivalent step inline and say briefly which fallback you used — see
    `references/host-compatibility.md`.
 
-`cicd` is the only entry point for pipeline work — it resolves the track and the mode, then
-reads just that track's reference file (`skills/cicd/references/dokploy.md` or `skills/cicd/references/azure-k8s.md`).
+`n-cicd` is the only entry point for pipeline work — it resolves the track and the mode, then
+reads just that track's reference file (`skills/n-cicd/references/dokploy.md` or `skills/n-cicd/references/azure-k8s.md`).
 
-**Sequencing.** Novel or ambiguous feature: `brainstorm` → `plan` → `cook`. Already decided:
-`spec` or `plan` → `cook`. A specific bug: `fix` on its own. Blocked or the failure mode is
-unclear: `problem-solving` first, then back to whichever workflow you were in.
-Explicitly coordinated work with independent tasks: `orchestration` sequences the owning skills,
-then integrates and verifies their results. Requested review alone: `code-review`. Switching
-sessions: `handoff` captures the continuation note without launching another runtime.
+**Sequencing.** Novel or ambiguous feature: `n-brainstorm` → `n-plan` → `n-cook`. Already decided:
+`n-spec` or `n-plan` → `n-cook`. A specific bug: `n-fix` on its own. Blocked or the failure mode is
+unclear: `n-problem-solving` first, then back to whichever workflow you were in.
+Explicitly coordinated work with independent tasks: `n-orchestration` sequences the owning skills,
+then integrates and verifies their results. Requested review alone: `n-code-review`. Switching
+sessions: `n-handoff` captures the continuation note without launching another runtime.
 
 ## Shared contracts
 
@@ -94,7 +104,7 @@ rather than up front:
 
 `agents/` holds definitions for the ten subagent roles the workflows spawn (`researcher`,
 `planner`, `plan-reviewer`, `scout`, `debugger`, `tester`, `code-reviewer`, `project-manager`,
-`docs-manager`, `git-manager`). `hooks/` holds the simplify trigger that `cook` Step 3 reads.
+`docs-manager`, `git-manager`). `hooks/` holds the simplify trigger that `n-cook` Step 3 reads.
 Both have install instructions in their own README. Management roles are optional; commit and
 push require user authorization.
 

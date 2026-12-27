@@ -1,6 +1,6 @@
 ---
 name: tester
-description: "Write and run tests for the code just implemented, and drive the suite to green. Spawned by `cook` Step 3 and, for a regression test, by `fix` Step 3."
+description: "Write and run tests for the code just implemented, and drive the suite to green. Spawned by `n-cook` Step 3 and, for a regression test, by `n-fix` Step 3."
 mainAgent: false
 subagent: true
 ---

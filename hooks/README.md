@@ -1,6 +1,6 @@
 # hooks — the simplify trigger, wired for Antigravity
 
-`cook` Step 3 asks whether the change it just made is big enough to deserve a simplification
+`n-cook` Step 3 asks whether the change it just made is big enough to deserve a simplification
 pass before code review. Something has to answer that question, and asking the model to
 self-assess mid-flow is exactly the moment it is least objective. A hook counts instead.
 
@@ -9,7 +9,7 @@ self-assess mid-flow is exactly the moment it is least objective. A hook counts 
 `simplify_trigger.py` accumulates the code files the agent edits during a run. After each model
 invocation it compares the running total against three thresholds and, if any is crossed, writes
 `.skills/simplify-trigger.json` at the workspace root and injects a step telling the agent to
-run the simplify pass. `cook` Step 3 reads that file, does the pass, and deletes it.
+run the simplify pass. `n-cook` Step 3 reads that file, does the pass, and deletes it.
 
 Defaults, overridable via the `simplify` block in `.skills.json` (see
 `../references/artifact-layout.md`):
@@ -57,7 +57,7 @@ does not dispatch tool events (see below).
 
 - Tool events are build-dependent. A capture on Antigravity CLI 1.2.7 saw only `PreInvocation`,
   `PostInvocation` and `Stop` fire; `PostToolUse` is confirmed firing on CLI 1.2.14. On a build
-  without it the trigger file is simply never written, and `cook` Step 3 skips — the same as a
+  without it the trigger file is simply never written, and `n-cook` Step 3 skips — the same as a
   run that never crossed a threshold.
 - Edits made **inside a subagent** (`tester`, `debugger`) do not fire the parent's tool hooks,
   so they are not counted. The trigger measures what the main agent wrote.
@@ -70,7 +70,7 @@ does not dispatch tool events (see below).
   matching `Edit|Write|MultiEdit`, and `Stop` for cleanup. Claude Code has no `PostInvocation`,
   so evaluate thresholds on `Stop` instead, or call `simplify_trigger.py post_invocation` from
   the `PostToolUse` handler and accept that it evaluates more often.
-- **No hook support at all** — `cook` Step 3 degrades cleanly: with no trigger file present it
+- **No hook support at all** — `n-cook` Step 3 degrades cleanly: with no trigger file present it
   skips silently, which is the same behaviour as a run that never crossed a threshold. If you
   want the check anyway, run `git diff --numstat` at the end of a phase and judge by eye.
 

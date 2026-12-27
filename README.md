@@ -1,7 +1,7 @@
 # normalSkills
 
 A small, portable harness for developer work: **plan, implement, fix, review, orchestrate and hand off**.
-25 focused skills, reusable agent roles and evidence-based verification — with process proportional
+29 focused skills, reusable agent roles and evidence-based verification — with process proportional
 to the task.
 
 Use it with **Codex, Claude Code, OpenCode, GitHub Copilot, Orca or Antigravity**. The workflows
@@ -58,13 +58,36 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
 
 ---
 
+## Unreleased
+
+- **Every skill name starts with `n-`** — `/n-brainstorm`, `$n-plan`, `/normalskills:n-fix` — so
+  none collides with a host's built-in command or another collection's skill. Reinstalling over an
+  older install removes the unprefixed folders this tool wrote (only those listed in its manifest,
+  or a 0.5 plugin folder); a folder of the same name that you wrote yourself is left alone.
+- **`n-ui-ux`** — evondevKit's `ui-ux` skill (commit `5a892ce`), vendored with its references,
+  `audit.sh` and `probe.mjs`, without its update check. Explicit-only; it sits beside the three
+  frontend skills rather than replacing them.
+
+### Research skills
+
+- **`n-docs-seeker`** — answers from the docs of the version the project actually uses: pin the
+  version, resolve the Context7 library ID, fetch topic-scoped `llms.txt`, fall back to official
+  `llms.txt`, the tagged repository, the changelog and the installed package.
+- **`n-platform-reach`** — reads what generic fetch misses (subtitles, threads, comments, Chinese
+  platforms) through [agent-reach](https://github.com/Panniantong/agent-reach) when installed, with
+  `gh` and `yt-dlp` fallbacks. Read-only; never logs in or asks for credentials.
+- **`n-repo-study`** — studies a feature in another repository and compares it with this one;
+  porting goes to `n-plan`.
+- **`n-research`** now points to these three (with inline fallbacks, since two are explicit-only)
+  and runs one gap round before it writes the report.
+
 ## What's new in 0.7.0 — normalSkills
 
-- **`orchestration`** — a portable coordinator built for this collection, inspired by Orca's
+- **`n-orchestration`** — a portable coordinator built for this collection, inspired by Orca's
   task/attempt separation. Reuses existing skills; native workers when available, serial fallback
-  otherwise. [Research and design decisions](skills/orchestration/references/design-notes.md).
-- **`code-review`** — review directly without invoking an implementation pipeline.
-- **`handoff`** — compact continuation notes with workspace state, decisions and verification.
+  otherwise. [Research and design decisions](skills/n-orchestration/references/design-notes.md).
+- **`n-code-review`** — review directly without invoking an implementation pipeline.
+- **`n-handoff`** — compact continuation notes with workspace state, decisions and verification.
 - **Visual guide** — Mermaid workflow map plus a reproducible 20-second GIF/MP4 walkthrough.
 
 ## Workflow simplification in 0.7.0
@@ -89,30 +112,30 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
   Process skills become explicit-invocation only through each host's own switch. The always-on
   rule lands in that host's rules file as one marked block.
 - **`install-profile.json`** says which skills each target gets and which only run when you name
-  them. The defaults come from the 360-run benchmark: `brainstorm`, `spec`, `problem-solving`,
-  `cicd` and `cook` are explicit-only (plus the process skills adapted from AgentKit, below), and Codex doesn't get a second `skill-creator`.
-- **Antigravity's 24 KB cap is checked.** `skill-creator` is 33.5 KB and agy loads only the first
+  them. The defaults come from the 360-run benchmark: `n-brainstorm`, `n-spec`, `n-problem-solving`,
+  `n-cicd` and `n-cook` are explicit-only (plus the process skills adapted from AgentKit, below), and Codex doesn't get a second `n-skill-creator`.
+- **Antigravity's 24 KB cap is checked.** `n-skill-creator` is 33.5 KB and agy loads only the first
   24,000 bytes; the installer says so, and `--strict` makes it an error.
 - **Uninstall works on every target.** It removes exactly the files the install recorded, and
   leaves your own skills and rules alone.
 - **Nine skills adapted from AgentKit**, each read, checked and cut down for this repo:
-  `research`, `research-prompt`, `debug`, `security`, `databases`, `backend-development`,
-  `web-testing`, `explain`, `predict`. References to other AgentKit skills, modes that need
+  `n-research`, `n-research-prompt`, `n-debug`, `n-security`, `n-databases`, `n-backend-development`,
+  `n-web-testing`, `n-explain`, `n-predict`. References to other AgentKit skills, modes that need
   Claude-only subagents (`--ultra`, `--chain`), unsourced statistics and auto-commits were removed.
-  `research`, `research-prompt`, `explain`, `predict` and `debug` are explicit-only, so they add no
-  per-session cost until you call them; `debug` only diagnoses and hands the fix to `fix`.
+  `n-research`, `n-research-prompt`, `n-explain`, `n-predict` and `n-debug` are explicit-only, so they add no
+  per-session cost until you call them; `n-debug` only diagnoses and hands the fix to `n-fix`.
 - **Breaking:** `--target` now names a host. The old meaning, "install into this folder", is
   `--dest <dir>`; `--plugin` and `--flat` are gone because the layout follows the target.
 
 ## What's new in 0.5.0
 
-- **`scenario`** — edge cases across 12 dimensions, turned into test anchors. `plan` runs it
+- **`n-scenario`** — edge cases across 12 dimensions, turned into test anchors. `n-plan` runs it
   automatically for `--tdd` or high-risk work; `planner`, `plan-reviewer` and `tester` consume it.
-- **`sumup`** — a short, evidence-first recap at the end of `cook` and `fix`.
-- **`fix` has a root-cause gate** — reproduce first, state symptom / repro / root cause with
+- **`n-sumup`** — a short, evidence-first recap at the end of `n-cook` and `n-fix`.
+- **`n-fix` has a root-cause gate** — reproduce first, state symptom / repro / root cause with
   `file:line` / why now / blast radius before any edit, then a regression test that must fail on
   the pre-fix code.
-- **`cicd` is one skill** — the Dokploy and Azure-K8s standards are now its two reference files.
+- **`n-cicd` is one skill** — the Dokploy and Azure-K8s standards are now its two reference files.
 - **The simplify hook actually fires on Antigravity** — it reads `TargetFile`, matches
   `multi_replace_file_content`, emits valid `injectSteps`, and triggers once per run.
 - **Review subagents are read-only by allowlist** (`scout`, `plan-reviewer`, `code-reviewer`).
@@ -126,7 +149,7 @@ The project is now **normalSkills** (package/CLI/plugin ID: `normalskills`). The
 alias and `.skills-manifest*`/managed-rule markers remain compatible. Antigravity installs use
 `plugins/normalskills` by default; a recognized older `plugins/skills` installation is updated in
 place rather than duplicated. Its namespace becomes `/normalskills:<skill>`. Local checkout folders
-may keep their old name. Flat-host skill names such as `$plan` and `$orchestration` do not change.
+may keep their old name. Flat-host skill names such as `$n-plan` and `$n-orchestration` do not change.
 
 ## Install
 
@@ -220,7 +243,7 @@ Every host except opencode can list its skills without calling a model. Run thes
 | `codex`, `orca` | `codex debug prompt-input hi` | your skills in the `<skills_instructions>` list, minus the explicit-only ones; the rules block under AGENTS.md |
 | `copilot` (and `orca`) | `copilot skill list --json`, `copilot instruction list` | the skills with a `path` under `.github/skills` or `~/.copilot/skills`; the instructions file |
 | `claude` | `claude -p hi --output-format stream-json --verbose` | the `"subtype":"init"` line lists the skills and agents |
-| `agy`, `antigravity-ide` | `agy plugin validate --json` in the plugin folder (below) | 25 skills, 10 agents, 1 rule |
+| `agy`, `antigravity-ide` | `agy plugin validate --json` in the plugin folder (below) | 28 skills (all but `n-ui-ux`), 10 agents, 1 rule |
 | `opencode` | no CLI lister — type `/` in a session | the skills, minus the explicit-only ones |
 
 The Copilot CLI reads the same folders as Copilot in VS Code, so it stands in for the IDE. For
@@ -238,8 +261,8 @@ Antigravity, four checks, about two minutes, worth doing once per machine:
 
    For a global install the folder is `~/.gemini/config/plugins/normalskills` (cmd:
    `cd /d %USERPROFILE%\.gemini\config\plugins\normalskills`).
-2. **The skills are listed.** In a new session, type `/normalskills:` — all 25 skills should
-   autocomplete.
+2. **The skills are listed.** In a new session, type `/normalskills:` — all 28 skills (every one
+   but `n-ui-ux`) should autocomplete.
 3. **Subagents have tools.** Ask the agent to spawn `scout` to grep for something. If it reports
    it has no tools, see `agents/README.md`.
 4. **The hook fires.** Let the agent edit any code file, then look for
@@ -263,7 +286,7 @@ the rules block — your own skills and the rest of your rules file stay.
 .agents/plugins/normalskills/
 ├── plugin.json
 ├── hooks.json          the simplify hook, read from here — your hooks.json is untouched
-├── skills/             the 25 skills
+├── skills/             the 29 skills
 ├── agents/             the ten subagent definitions
 ├── rules/core.md       the always-on rule (evidence before "done")
 ├── hooks/              the hook script
@@ -336,7 +359,7 @@ are in `references/host-compatibility.md`. The hook only exists for Antigravity;
 
 **Which skills, and which only run by name.** `install-profile.json` holds one list of
 explicit-only skills plus per-target exclusions. A skill there stays installed and callable
-(`/brainstorm`, `$brainstorm`, `/normalskills:brainstorm`), but the model stops loading it on its own —
+(`/n-brainstorm`, `$n-brainstorm`, `/normalskills:n-brainstorm`), but the model stops loading it on its own —
 which in the benchmark is where the token cost came from, with no score gain. Edit the file to
 change it; `--skills` narrows a single run.
 
@@ -359,11 +382,11 @@ use this with Codex or any agent you hand a directory to.
 
 Skills trigger on their own from what you ask ("plan this", "fix this bug", "what edge cases
 should we test?"), or explicitly. In Antigravity a plugin's skills are namespaced, so they never
-collide with built-in commands or with another plugin's `fix`:
+collide with built-in commands or with another plugin's `n-fix`:
 
 ```
-/normalskills:brainstorm   /normalskills:spec      /normalskills:scenario   /normalskills:plan    /normalskills:cook
-/normalskills:fix          /normalskills:sumup     /normalskills:cicd       /normalskills:problem-solving   …
+/normalskills:n-brainstorm   /normalskills:n-spec      /normalskills:n-scenario   /normalskills:n-plan    /normalskills:n-cook
+/normalskills:n-fix          /normalskills:n-sumup     /normalskills:n-cicd       /normalskills:n-problem-solving   …
 ```
 
 Choose the shortest route that fits:
@@ -376,7 +399,7 @@ flowchart LR
     Size -->|Bug| Fix[fix]
     Size -->|Independent tasks| Orch[orchestration]
     Plan --> Cook[cook + verification]
-    Fix --> Review[code-review]
+    Fix --> Review[n-code-review]
     Cook --> Review
     Orch --> API[Worker A: API]
     Orch --> UI[Worker B: UI]
@@ -392,14 +415,14 @@ serially. It is a skill protocol, not a background scheduler. Workers need expli
 the integrated change is checked again.
 
 ```text
-/normalskills:orchestration "Build API and UI with separate ownership, then review"
-/normalskills:code-review
-/normalskills:handoff
+/normalskills:n-orchestration "Build API and UI with separate ownership, then review"
+/normalskills:n-code-review
+/normalskills:n-handoff
 ```
 
 Those examples use Antigravity's plugin namespace. On another host invoke the skill by its local
-name (for example `$orchestration` in Codex); these are agent prompts, not shell commands.
-Our `orchestration` is independent of Orca. If the host already has Orca's skill with that name,
+name (for example `$n-orchestration` in Codex); these are agent prompts, not shell commands.
+Our `n-orchestration` is independent of Orca. If the host already has Orca's skill with that name,
 use the namespaced plugin or a separate project install and inspect the installer's collision
 warnings; do not replace the official skill just to try this one.
 
@@ -415,7 +438,7 @@ see `references/artifact-layout.md`.
 plugin.json         Antigravity plugin manifest
 hooks.json          plugin-level hook config (the simplify trigger)
 SKILL.md            dispatcher — routes to one workflow, for repo-level use
-skills/             the 25 skills
+skills/             the 29 skills
 agents/             ten subagent definitions the workflows spawn
 hooks/              the simplify trigger script
 rules/core.md       the always-on rule each host gets in its own rules file
@@ -430,31 +453,35 @@ test/               node --test
 
 | Workflow | Use it for |
 |---|---|
-| `orchestration` | Coordinate dependent tasks and available workers; ownership, attempts, integration and verification |
-| `code-review` | Read-only review of a diff, commit, PR or scoped code path using evidence-backed findings |
-| `handoff` | Save a continuation note for a fresh session or model without launching workers |
-| `brainstorm` | Explore alternatives before committing, then write a spec and a report |
-| `spec` | Write the spec directly — the direction is already decided |
-| `scenario` | Edge cases across 12 dimensions, turned into test anchors before code is written |
-| `plan` | Research, edge cases, split into phases, red-team the plan, hand off to `cook` |
-| `cook` | Implement a plan phase by phase, with test, simplify and review gates |
-| `fix` | Scout → reproduce → root-cause gate → fix → regression test → review, for a specific bug |
-| `sumup` | Recap finished work: outcome, what was verified and what wasn't, decisions, what is left |
-| `cicd` | Scaffold or audit a Docker → registry → deploy pipeline, on the Dokploy or Azure-K8s track |
-| `frontend-mindset` | Product UI: app screens, dashboards, tables, forms — and reviewing them |
-| `design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
-| `minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
-| `problem-solving` | The work is stuck and you need a different way to think about it |
-| `skill-creator` | Create, validate, evaluate or improve a skill |
-| `debug` | Diagnose to a proven root cause — incidents, CI failures, logs, performance, test pollution — then hand off to `fix` (explicit) |
-| `security` | Secret, dependency and code-pattern scan, STRIDE/OWASP review, red-team personas, guarded fixes that are never committed for you |
-| `databases` | PostgreSQL and MongoDB: schema design, queries, indexes, migrations, performance |
-| `backend-development` | APIs and backend services in Node.js, Python or Go: design, auth, security, caching, testing |
-| `web-testing` | Playwright, Vitest and k6: unit, E2E, load, visual and accessibility tests |
-| `research` | Source-backed technical research written up as a decision-ready report (explicit) |
-| `research-prompt` | One-paragraph research brief to hand to a researcher or deep-research tool (explicit) |
-| `explain` | Explain a concept, code path or system; `--eli5`, `--html` (explicit) |
-| `predict` | Five personas review a proposed change and return GO / CAUTION / STOP (explicit) |
+| `n-orchestration` | Coordinate dependent tasks and available workers; ownership, attempts, integration and verification |
+| `n-code-review` | Read-only review of a diff, commit, PR or scoped code path using evidence-backed findings |
+| `n-handoff` | Save a continuation note for a fresh session or model without launching workers |
+| `n-brainstorm` | Explore alternatives before committing, then write a spec and a report |
+| `n-spec` | Write the spec directly — the direction is already decided |
+| `n-scenario` | Edge cases across 12 dimensions, turned into test anchors before code is written |
+| `n-plan` | Research, edge cases, split into phases, red-team the plan, hand off to `n-cook` |
+| `n-cook` | Implement a plan phase by phase, with test, simplify and review gates |
+| `n-fix` | Scout → reproduce → root-cause gate → fix → regression test → review, for a specific bug |
+| `n-sumup` | Recap finished work: outcome, what was verified and what wasn't, decisions, what is left |
+| `n-cicd` | Scaffold or audit a Docker → registry → deploy pipeline, on the Dokploy or Azure-K8s track |
+| `n-frontend-mindset` | Product UI: app screens, dashboards, tables, forms — and reviewing them |
+| `n-design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
+| `n-minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
+| `n-ui-ux` | In-app UI as a designer would do it: brief, 2–3 wireframes, the user picks, build, probe at five widths; written in Vietnamese, vendored from [evondevKit](https://github.com/evondev/evondevKit) (explicit; not installed for Antigravity) |
+| `n-problem-solving` | The work is stuck and you need a different way to think about it |
+| `n-skill-creator` | Create, validate, evaluate or improve a skill |
+| `n-debug` | Diagnose to a proven root cause — incidents, CI failures, logs, performance, test pollution — then hand off to `n-fix` (explicit) |
+| `n-security` | Secret, dependency and code-pattern scan, STRIDE/OWASP review, red-team personas, guarded fixes that are never committed for you |
+| `n-databases` | PostgreSQL and MongoDB: schema design, queries, indexes, migrations, performance |
+| `n-backend-development` | APIs and backend services in Node.js, Python or Go: design, auth, security, caching, testing |
+| `n-web-testing` | Playwright, Vitest and k6: unit, E2E, load, visual and accessibility tests |
+| `n-research` | Source-backed technical research written up as a decision-ready report (explicit) |
+| `n-research-prompt` | One-paragraph research brief to hand to a researcher or deep-research tool (explicit) |
+| `n-docs-seeker` | Version-pinned library and framework docs via Context7 `llms.txt`, with a fallback chain to official docs, tags and installed code |
+| `n-platform-reach` | Read-only platform content — YouTube/Bilibili subtitles, Reddit, X, GitHub issues and PRs, V2EX, Xiaohongshu — through the agent-reach CLI, with `gh`/`yt-dlp` fallbacks (explicit) |
+| `n-repo-study` | How another repository implements a feature, compared with this project, ending in adopt / adapt / port / skip (explicit) |
+| `n-explain` | Explain a concept, code path or system; `--eli5`, `--html` (explicit) |
+| `n-predict` | Five personas review a proposed change and return GO / CAUTION / STOP (explicit) |
 
 ### The subagents
 
@@ -495,7 +522,7 @@ as a slow agent.
 
 The shipped hook uses `PostToolUse` to count what the agent edited — Antigravity's edit tools are
 `write_to_file`, `replace_file_content` and `multi_replace_file_content`, with the path in
-`args.TargetFile` — and `PostInvocation` to trip a threshold, which `cook` Step 3 reads before
+`args.TargetFile` — and `PostInvocation` to trip a threshold, which `n-cook` Step 3 reads before
 code review. Tool events depend on the build (confirmed on CLI 1.2.14) and edits made inside a
 subagent don't fire the parent's hooks; `hooks/README.md` has the details and the check.
 
@@ -521,7 +548,7 @@ node bin/install.js install -t codex,claude --dry-run       # see the plan witho
 node bin/install.js install -t codex -g --home /tmp/h       # global install into a scratch home
 node bin/install.js install -t opencode --dest /tmp/x       # skills into a scratch folder
 node bin/install.js list                                    # skills, explicit-only marked
-for s in skills/*/; do python3 skills/skill-creator/scripts/quick_validate.py "$s"; done
+for s in skills/*/; do python3 skills/n-skill-creator/scripts/quick_validate.py "$s"; done
 ```
 
 The repo root doubles as the plugin root, so `cp -r . <somewhere>/.agents/plugins/normalskills` is a
@@ -540,17 +567,20 @@ rules for a task you aren't doing.
 
 MIT (see `LICENSE`), **except**:
 
-- `skills/skill-creator/` — Apache-2.0, vendored from Anthropic (with an added Antigravity
+- `skills/n-skill-creator/` — Apache-2.0, vendored from Anthropic (with an added Antigravity
   section, marked as modified); license text ships with it
-- `skills/problem-solving/` — derived from [microsoft/amplifier](https://github.com/microsoft/amplifier), MIT
-- `skills/scenario/` and `skills/sumup/` — adapted from AgentKit (MIT); `scenario` traces back to
+- `skills/n-problem-solving/` — derived from [microsoft/amplifier](https://github.com/microsoft/amplifier), MIT
+- `skills/n-scenario/` and `skills/n-sumup/` — adapted from AgentKit (MIT); `n-scenario` traces back to
   [uditgoenka/autoresearch](https://github.com/uditgoenka/autoresearch), MIT
-- `skills/research`, `research-prompt`, `security`, `databases`, `backend-development`, `explain`,
-  `predict` — adapted from AgentKit (MIT); see `NOTICE.md` for the upstreams
-- `skills/web-testing/` — adapted from AgentKit, Apache-2.0; see `skills/web-testing/NOTICE`
-- `skills/debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT); the
+- `skills/n-research`, `n-research-prompt`, `n-security`, `n-databases`, `n-backend-development`, `n-explain`,
+  `n-predict` — adapted from AgentKit (MIT); see `NOTICE.md` for the upstreams
+- `skills/n-web-testing/` — adapted from AgentKit, Apache-2.0; see `skills/n-web-testing/NOTICE`
+- `skills/n-platform-reach/` — adapted from [Panniantong/agent-reach](https://github.com/Panniantong/agent-reach), MIT; license text ships with it
+- `skills/n-ui-ux/` — vendored from [evondev/evondevKit](https://github.com/evondev/evondevKit), MIT (© 2026 Tuấn Trần); license text ships with it
+- `skills/n-repo-study/` — written after AgentKit's `ak-xia`, whose source declares no license; see `NOTICE.md`
+- `skills/n-debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT); the
   AgentKit source declares no license, see `NOTICE.md`
 
 Read `NOTICE.md` before redistributing or publishing. Note that some hosts ship their own
-`skill-creator`; two skills with the same name compete for the same triggers, so drop or rename
-this copy if yours already has one.
+`skill-creator`; this copy is named `n-skill-creator`, but two skill creators still compete for the
+same requests, so the installer leaves it out for Codex and Orca.

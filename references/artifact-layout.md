@@ -1,8 +1,8 @@
-# Artifact layout — the contract `brainstorm`, `spec`, `scenario`, `plan` and `cook` share
+# Artifact layout — the contract `n-brainstorm`, `n-spec`, `n-scenario`, `n-plan` and `n-cook` share
 
 Every workflow in this collection reads and writes the same files. When one of them invents its
-own path the chain silently breaks: `plan` looks for a spec that `brainstorm` wrote somewhere
-else, `cook` looks for a plan `plan` never put there. So the paths below are fixed, and any skill
+own path the chain silently breaks: `n-plan` looks for a spec that `n-brainstorm` wrote somewhere
+else, `n-cook` looks for a plan `n-plan` never put there. So the paths below are fixed, and any skill
 that needs a new artifact adds it here rather than inventing a variant.
 
 ## Directory shape
@@ -69,7 +69,7 @@ aliases and prefer `.skills.json` when more than one is present.
 different plan directories are independent. Never aggregate them into root-level state.
 
 One entry per **phase**, keyed by the phase filename without `.md` — `phase-01-auth-api`. Phase
-IDs, not story IDs, are the tracking key, because a phase is the unit `cook` actually executes.
+IDs, not story IDs, are the tracking key, because a phase is the unit `n-cook` actually executes.
 
 ```json
 [
@@ -99,7 +99,7 @@ return results rather than writing this file. Re-reading alone is not a concurre
 
 Leave root-level `feature_list.json` and old `scratch-tests.json` untouched. Do not infer plan
 ownership from a phase ID or copy old passing evidence into a new plan. Resume an old plan by
-running `plan` to create plan-local entries from its confirmed phases, then reverify completed
+running `n-plan` to create plan-local entries from its confirmed phases, then reverify completed
 phases before marking them passing. Treat old `passing-unverified` as incomplete.
 Malformed state is reported and preserved, never reset silently.
 

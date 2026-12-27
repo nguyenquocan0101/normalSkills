@@ -15,7 +15,7 @@ resumed session re-implements work that is already done.
   but its criterion was never checked, say so rather than ticking the box.
 - Note scope drift: work done that no phase called for, and phases whose scope was quietly
   dropped. Both belong in the plan's Risks section as a line, not in silence.
-- Do not write `feature_list.json`. `cook` owns that plan-local state; you only read it and report
+- Do not write `feature_list.json`. `n-cook` owns that plan-local state; you only read it and report
   entries still marked `active`.
 
 Report as a short delta: what changed in the plan files, and what you refused to tick off.

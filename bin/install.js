@@ -29,6 +29,9 @@ const ALL_SKILLS = fs
   .filter((e) => e.isDirectory())
   .map((e) => e.name)
   .sort();
+// Every skill is named n-<name>; earlier releases used the bare <name>. On upgrade, the files this
+// tool wrote under <name>/ are removed so a host does not load both copies (planTarget, apply).
+const NAME_PREFIX = "n-";
 const PROFILE = JSON.parse(fs.readFileSync(path.join(SRC, "install-profile.json"), "utf8"));
 const RULE_SRC = path.join(SRC, "rules", "core.md");
 
@@ -286,6 +289,16 @@ function planTarget(target, opts, ctx) {
     plan.skills.push({ name, status: "ok", explicit, note: notes.join(" · ") || tagline(name) });
   }
 
+  // ---- the same skills under their names from before the prefix: only files this tool wrote.
+  // A manifest can still list them after another target sharing the folder removed them, so the
+  // entries are dropped even when the files are already gone (apply).
+  plan.legacy = [];
+  for (const s of plan.skills.filter((x) => x.status === "ok" && x.name.startsWith(NAME_PREFIX))) {
+    const dir = path.join(plan.skillsRoot, s.name.slice(NAME_PREFIX.length));
+    const listed = [...plan.owned].filter((f) => isInside(f, dir) && f !== dir);
+    if (listed.length) plan.legacy.push({ name: path.basename(dir), dir, files: listed.filter((f) => fs.existsSync(f)) });
+  }
+
   // ---- an explicit-only skill another installed skill hands off to
   const installed = new Set(plan.skills.filter((s) => s.status === "ok").map((s) => s.name));
   for (const s of plan.skills.filter((x) => x.explicit)) {
@@ -382,10 +395,20 @@ function apply(plan, opts) {
     fs.writeFileSync(plan.rules.file, plan.rules.text, "utf8");
   }
   if (plan.hooks && !opts.dryRun) plan.hooks.result = writeHooks(plan, opts);
+  const legacyDirs = (plan.legacy || []).map((l) => l.dir);
+  const isLegacy = (f) => legacyDirs.some((d) => isInside(f, d) && f !== d);
+  if (!opts.dryRun && legacyDirs.length) {
+    for (const l of plan.legacy) {
+      for (const f of l.files) fs.rmSync(f, { force: true });
+      pruneEmptyDirs(l.dir);
+    }
+    dropFromOtherManifests(plan, isLegacy);
+  }
   if (!opts.dryRun) {
     const prev = fs.existsSync(manifestPath(plan)) ? JSON.parse(read(manifestPath(plan))) : { files: [] };
     const files = new Set((prev.files || []).map((f) => path.resolve(prev.base || plan.base, f)));
     for (const f of written) files.add(f);
+    for (const f of [...files]) if (isLegacy(f)) files.delete(f);
     const manifest = {
       source: "github.com/nguyenquocan0101/normalSkills",
       version: pkgVersion(),
@@ -399,6 +422,27 @@ function apply(plan, opts) {
     fs.writeFileSync(manifestPath(plan), JSON.stringify(manifest, null, 2) + "\n", "utf8");
   }
   return { written: written.length, kept };
+}
+
+/** Targets sharing a folder each keep a manifest; drop the removed old-name files from the others too. */
+function dropFromOtherManifests(plan, isLegacy) {
+  const dir = path.dirname(manifestPath(plan));
+  for (const name of fs.readdirSync(dir)) {
+    const p = path.join(dir, name);
+    if (!/^\.skills-manifest(\..+)?\.json$/.test(name) || p === manifestPath(plan)) continue;
+    try {
+      const m = JSON.parse(read(p));
+      const files = (m.files || []).filter((f) => !isLegacy(path.resolve(m.base, f)));
+      if (files.length !== (m.files || []).length) fs.writeFileSync(p, JSON.stringify({ ...m, files }, null, 2) + "\n", "utf8");
+    } catch (e) { /* an unreadable manifest owns nothing */ }
+  }
+}
+
+/** Remove dir and the folders under it that are now empty; anything still holding a file stays. */
+function pruneEmptyDirs(dir) {
+  if (!fs.existsSync(dir)) return;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) if (e.isDirectory()) pruneEmptyDirs(path.join(dir, e.name));
+  if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
 }
 
 // -------------------------------------------------------------------- hooks
@@ -493,6 +537,11 @@ function report(plan, result, opts, ctx) {
     const mark = s.status === "ok" ? c.green(G.ok) : c.yellow(G.skip);
     const handoff = s.handoff ? c.yellow(`  called by ${s.handoff.join(", ")}; invoke it by name there`) : "";
     ui.log(`    ${mark} ${c.bold(s.name.padEnd(22))}${c.gray(s.note || "")}${handoff}`);
+  }
+  const gone = (plan.legacy || []).filter((l) => l.files.length);
+  if (gone.length) {
+    const names = gone.map((l) => l.name).join(", ");
+    ui.info(`old names ${G.arrow} ${c.gray(`${opts.dryRun ? "would remove" : "removed"} ${names} (now ${NAME_PREFIX}<name>)`)}`);
   }
   const groups = {};
   for (const f of plan.files) if (!f.group.startsWith("skill:")) (groups[f.group] = groups[f.group] || []).push(f.dst);

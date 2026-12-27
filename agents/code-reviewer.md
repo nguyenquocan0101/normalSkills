@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: "Review a change for correctness, security, regressions and quality, and return evidence-backed findings and a verdict. Spawned by `cook` Step 4 and `fix` Step 4."
+description: "Review a change for correctness, security, regressions and quality, and return evidence-backed findings and a verdict. Spawned by `n-cook` Step 4 and `n-fix` Step 4."
 mainAgent: false
 subagent: true
 tools:

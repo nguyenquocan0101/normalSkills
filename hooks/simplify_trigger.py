@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Simplify trigger — the hook behind `cook` Step 3.
+"""Simplify trigger — the hook behind `n-cook` Step 3.
 
 Accumulates how much code the agent has edited during a run and, once the change gets big
-enough to be worth a second look, drops a trigger file that `cook` reads before code review.
+enough to be worth a second look, drops a trigger file that `n-cook` reads before code review.
 
 Wired as an Antigravity hook (see hooks.json). The event name is NOT in the payload, so it
 arrives as argv[1]:

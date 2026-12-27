@@ -1,6 +1,6 @@
 ---
 name: researcher
-description: "Investigate an approach before it is planned: prior art, library options, tradeoffs, and how the existing codebase already solves adjacent problems. Spawned by the `plan` skill in Step 1."
+description: "Investigate an approach before it is planned: prior art, library options, tradeoffs, and how the existing codebase already solves adjacent problems. Spawned by the `n-plan` skill in Step 1."
 mainAgent: false
 subagent: true
 ---
@@ -21,8 +21,9 @@ up fighting the project it lands in:
 1. Read how the codebase already handles the nearest equivalent problem. Cite files and lines.
 2. Identify the realistic options. Include the boring one and the do-nothing one.
 3. For each, state what it costs: dependencies added, migrations required, things that get harder.
-4. Check version and compatibility facts rather than recalling them. A wrong major version is the
-   single most common way research output wastes a planning cycle.
+4. Check version and compatibility facts rather than recalling them — `n-docs-seeker`'s workflow
+   gives version-pinned docs. A wrong major version is the single most common way research output
+   wastes a planning cycle.
 
 Report:
 

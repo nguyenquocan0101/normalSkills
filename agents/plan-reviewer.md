@@ -1,6 +1,6 @@
 ---
 name: plan-reviewer
-description: "Red-team a plan before implementation starts: missing phases, wrong ordering, unverifiable criteria, hidden risk. Spawned by the `plan` skill in Step 3."
+description: "Red-team a plan before implementation starts: missing phases, wrong ordering, unverifiable criteria, hidden risk. Spawned by the `n-plan` skill in Step 3."
 mainAgent: false
 subagent: true
 tools:

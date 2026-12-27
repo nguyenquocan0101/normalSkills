@@ -1,6 +1,6 @@
 # agents — the ten roles the workflows spawn
 
-`plan`, `cook` and `fix` delegate to named roles: a researcher investigates, a planner writes the
+`n-plan`, `n-cook` and `n-fix` delegate to named roles: a researcher investigates, a planner writes the
 plan files, a reviewer red-teams it, a tester drives the suite green. Splitting the work this way
 is the point — a fresh context that only has to review is much harder to talk out of a finding
 than the same context that just wrote the code.

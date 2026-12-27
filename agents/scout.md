@@ -1,6 +1,6 @@
 ---
 name: scout
-description: "Gather evidence about a bug before anyone theorises: error patterns, affected files, recent changes. Spawned by the `fix` skill in Step 1, which also asks you to reproduce it."
+description: "Gather evidence about a bug before anyone theorises: error patterns, affected files, recent changes. Spawned by the `n-fix` skill in Step 1, which also asks you to reproduce it."
 mainAgent: false
 subagent: true
 tools:
