@@ -142,6 +142,8 @@ page never shows it. Native date/time pickers, checkboxes and radios have the sa
 - **Verify open states and every width**: screenshot each dropdown, dialog, date picker and toast
   while open, not only the resting page, at 375px, 768px, 1024px and a wide desktop (≥1280px).
   Tables, toolbars and button rows break at the middle widths, which 375px and desktop never show.
+  At each width also check that `document.documentElement.scrollWidth <= innerWidth` (browser console
+  or Playwright): a page that scrolls sideways by 30px looks fine in a screenshot.
 
 ## Data tables, filters and status
 
