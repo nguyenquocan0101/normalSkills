@@ -36,11 +36,20 @@ the rendered page: the bans below that it does not cover still need your eyes an
 - [ ] Cream/sand/parchment body background chosen by default, not by brand
 - [ ] Purple-blue gradient as a default decorative choice
 
+**Product UI checks the linter cannot see** (see SKILL.md, Data tables, filters and status):
+- [ ] A data table at 768px and 375px: rows become consistent cards, or the table scrolls inside its own container; the page never scrolls sideways
+- [ ] Filters and search boxes labelled by visible text, not by placeholder or a "Tất cả…" first option
+- [ ] Status (stock, order state, errors) readable without colour
+
 **The slop test, two altitudes**:
 1. First-order: could someone guess the theme/palette from the category alone? (e.g. fintech → navy-and-gold, SaaS → purple gradient)
 2. Second-order: could someone guess the aesthetic family from category + "not the obvious thing"? (e.g. "AI tool that's not SaaS-cream" → everyone converges on editorial-typographic). Both answers need to be non-obvious.
 
 For product UI specifically, the test is different: would a user fluent in Linear/Stripe/Notion trust this without pausing, or does some component feel subtly wrong? Product's failure mode is strangeness without purpose (over-decorated buttons, invented affordances for standard tasks), not flatness.
+
+Two more tests:
+- **Delete test** (both registers): for each decorative element (illustration, badge, gradient panel, icon above a heading, background art), would the screen be worse without it? If not, delete it.
+- **Name swap** (brand register): put a competitor's name in place of the brand. If the page still fits unchanged, it is a template; take the form from this brand's content.
 
 ## Step 2 — Nielsen's 10 heuristics (score 0-4 each)
 
@@ -134,7 +143,7 @@ Run once functionally complete, in this order (functional issues ship before cos
 - [ ] Visual alignment correct at every breakpoint, spacing uses tokens (no arbitrary 13px gaps)
 - [ ] All 8 interactive states implemented per component
 - [ ] Transitions smooth at 60fps, reduced-motion respected
-- [ ] Copy terminology and capitalization consistent throughout
+- [ ] Copy terminology and capitalization consistent throughout; Vietnamese text renders in the chosen face, no fallback letters mid-word
 - [ ] Forms: labels present, errors helpful, tab order logical
 - [ ] Empty/loading/error/success states all designed, not just the happy path
 - [ ] Touch targets ≥44×44px, contrast meets WCAG AA, keyboard nav works

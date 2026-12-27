@@ -10,6 +10,9 @@ Vague copy creates support tickets and abandonment. Specific copy gets users thr
 4. **Be human**: "Oops, something went wrong" not "System error encountered"
 5. **Tell users what to do**, not just what happened
 
+No em dash (`—`) in interface strings: it is the most reliable sign of machine-written copy. Use a
+period, comma or colon, or a middle dot between a value and its label (`0 · Sắp hết`).
+
 ## Button labels: never "OK"/"Submit"/"Yes"
 
 Use verb + object, outcome-focused:

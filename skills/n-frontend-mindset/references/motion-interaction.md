@@ -74,6 +74,12 @@ Before shipping an ambitious effect, run: **the wow test** (show it to someone c
 
 Non-negotiable on every animation — typically a crossfade or instant transition as the alternative.
 
+**Content is visible without the animation.** Render every section in its final state and animate
+from there; never leave content at `opacity: 0` until a script or IntersectionObserver adds a reveal
+class. That content ships blank when the script fails or loads late, in full-page screenshots and
+print (off-screen elements never intersect), and to crawlers. If an entrance must start hidden, let
+the same script that animates it add the hidden state, so no script means no hiding.
+
 ---
 
 ## The 8 interactive states

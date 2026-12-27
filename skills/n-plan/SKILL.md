@@ -15,6 +15,8 @@ description: "Plan a feature or system before implementation. Use when the user 
 | `--parallel` | 2 researchers                    | ✓            | optional    | `cook --parallel`            |
 | `--auto`     | 1 researcher                     | ✓            | ✓ (wait)    | auto-invoke cook (detected mode) |
 
+Researcher counts are upper limits: research only questions the request leaves open (Step 1).
+
 **Auto-detect** (no mode given): Fast if single-file / familiar / ≤ 2 components; Hard otherwise.
 
 Planning depth and implementation verification are independent. Never propagate planning `--fast`
@@ -84,6 +86,14 @@ Write this line into the `plan.md` header block immediately after the `Mode:` li
 ---
 
 ### Step 1 — Research
+
+**First, list the open questions.** Research covers only what the request, spec and codebase leave
+undecided. A stack, library, API contract or data model the user already fixed is a decision, not a
+question: do not send a researcher to compare alternatives to it. Give each researcher its open
+questions by name. If nothing is open, skip research in every mode and write
+`Research: none needed — <why>` in the plan; scenarios, planner and plan review still run. When only
+one question is open, one researcher is enough, whatever the mode. Each researcher is a full agent
+run, so on hosts with real subagents this is where a plan spends most of its tokens.
 
 **`--fast`**: skip entirely.
 

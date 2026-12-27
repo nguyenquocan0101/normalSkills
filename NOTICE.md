@@ -71,6 +71,24 @@ AgentKit kit's own license text before publishing.
 
 ## New skills (unreleased)
 
+- `skills/n-design/` — copied from AgentKit's `ak-design` 2.3.1 (frontmatter declares MIT; no
+  license file ships with it, so confirm the AgentKit kit's own license text before publishing).
+  **Modified:** renamed to `n-design`, frontmatter reduced to `name`, `description` and `license`,
+  line endings set to LF; pointers to AgentKit skills (`brand`, `design-system`, `ui-styling`,
+  `ui-ux-pro-max`, `frontend-design`, `agent-browser`, `ai-artist`, `ai-multimodal`,
+  `project-management`, `assets-organizing`) replaced with this harness's skills or plain steps;
+  the `search-slides.py`, brand and token script commands removed (they belong to AgentKit skills
+  not shipped here); `${CLAUDE_PLUGIN_ROOT}` script paths made relative to the skill folder; one
+  printed path in `scripts/cip/generate.py` fixed; the Glassmorphism and Neon/Cyberpunk rows dropped
+  from the banner style table in `SKILL.md`, since its own critique guide lists them as AI tells. `references/design-quality-preflight.md` comes
+  from AgentKit's `ak-frontend-design`, with skill names changed. Data, search and generation
+  scripts are otherwise unchanged.
+- `skills/n-frontend-mindset/` and `skills/n-design-taste-frontend/` — a few rules taken as ideas from
+  AgentKit's `ak-frontend-design` and rewritten: see `skills/n-frontend-mindset/NOTICE`, and in the
+  taste skill the content-visible, delete test, name swap and Vietnamese glyph boxes of its pre-flight
+  check. `ak-frontend-design` ships no license file (its frontmatter points to a missing
+  `LICENSE.txt`); its opening text matches Anthropic's `frontend-design` skill (Apache-2.0).
+
 - `skills/n-handoff/` — inspired by AgentKit's MIT-declared `ak-handoff`; rewritten as a small
   continuation-note workflow without its schema validator, runtime hooks or CLI dependencies.
 - `skills/n-orchestration/` — original portable workflow informed by public Orca documentation

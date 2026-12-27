@@ -177,6 +177,10 @@ Run this matrix before outputting code. This is the last filter.
 - [ ] **Logo wall = logo only**: no industry / category labels printed below logos?
 - [ ] **Bento Background Diversity**: at least 2-3 bento cells have real visual variation (image, gradient, pattern), not all white-on-white text cards?
 - [ ] **"Used by / Trusted by" logo wall** lives UNDER the hero, not inside it, uses REAL SVG logos (Simple Icons / devicon) or generated SVG marks, NOT plain text wordmarks?
+- [ ] **Content visible without animation**: every section renders in its final state before any script runs; nothing waits at `opacity-0` for a reveal class?
+- [ ] **Delete test**: removing any decorative element would make the page worse; the ones that would not are gone?
+- [ ] **Name swap**: with a competitor's name in place of the brand, the page no longer fits; its form comes from this brand's content?
+- [ ] **Vietnamese glyphs** (Vietnamese copy): display and body fonts carry the Vietnamese subset, no fallback letters mid-word?
 - [ ] **Copy Self-Audit**: every visible string re-read, no grammatically-broken or AI-hallucinated phrases ("free on its past" type) shipped?
 - [ ] **Motion motivated**: every animation can be justified in one sentence (hierarchy / storytelling / feedback / state transition), no GSAP-for-show?
 - [ ] **Marquee max-one-per-page**: no two horizontal marquees on the same page?

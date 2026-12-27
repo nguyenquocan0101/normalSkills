@@ -1,6 +1,6 @@
 ---
 name: n-frontend-mindset
-description: "Build and review production frontend UI — app screens, dashboards, data tables, forms, components, empty states — covering visual design, the eight interaction states, UX copy, responsive behaviour, Core Web Vitals and accessibility. Use when implementing or reviewing product interface work, when spacing/type/color feel off or generic, or when checking contrast, keyboard access, responsiveness or animation quality. For a marketing landing page, portfolio or campaign site use n-design-taste-frontend; for a specifically restrained editorial monochrome look use n-minimalist-ui."
+description: "Build and review production frontend UI — app screens, dashboards, data tables, forms, components, empty states — covering visual design, the eight interaction states, UX copy, responsive behaviour, Core Web Vitals and accessibility. Use when implementing or reviewing product interface work, rebuilding a screen from a screenshot, mockup or recording, when spacing/type/color feel off or generic, or when checking contrast, keyboard access, responsiveness or animation quality. For a marketing landing page, portfolio or campaign site use n-design-taste-frontend; for a specifically restrained editorial monochrome look use n-minimalist-ui."
 license: "Apache-2.0; see LICENSE.txt and NOTICE"
 ---
 
@@ -18,6 +18,7 @@ license: "Apache-2.0; see LICENSE.txt and NOTICE"
 | `references/design-systems.md` | Brand vs. product register, font selection, imagery, color strategy, token hierarchy, dark mode |
 | `references/production-hardening.md` | Extreme inputs, text overflow, i18n/RTL, error handling by status code, edge cases, graceful degradation |
 | `references/icons-and-actions.md` | Text vs icon + text vs icon-only, row actions and overflow menus, icon-button accessibility (WCAG 2.5.3, 1.4.11, 2.5.8), with sources |
+| `references/replicate-from-image.md` | Rebuilding a screen from a screenshot, mockup or screen recording: read the source, tokens first, compare side by side, list the differences |
 | `references/project-context.md` | `PRODUCT.md` and `DESIGN.md`: when to read them, the short interview, scan vs seed mode, templates, writing decisions back |
 | `scripts/ui-lint.mjs` | Deterministic check of HTML/CSS/JSX/Vue/Svelte for the bans and accessibility rules below; no dependencies |
 
@@ -141,6 +142,19 @@ page never shows it. Native date/time pickers, checkboxes and radios have the sa
 - **Verify open states and every width**: screenshot each dropdown, dialog, date picker and toast
   while open, not only the resting page, at 375px, 768px, 1024px and a wide desktop (≥1280px).
   Tables, toolbars and button rows break at the middle widths, which 375px and desktop never show.
+
+## Data tables, filters and status
+
+- **Tables at narrow widths**: where the columns no longer fit (check 768px and 375px), either turn
+  each row into a card (the item's name as its title, then label–value pairs in the same order and
+  alignment on every card, actions last) or keep only the 2–3 columns that matter, scrolling inside
+  the table's own container with the first column sticky. The page itself never scrolls sideways,
+  and codes like SKUs never wrap mid-token.
+- **Every filter and search box has a visible label** ("Danh mục", "Sắp xếp"). A placeholder or a
+  first option such as "Tất cả danh mục" is not a label: it disappears once a value is chosen
+  (WCAG 1.3.1, 3.3.2).
+- **Status is never colour alone**: a low-stock badge reads "0 · Sắp hết", not an amber "0"
+  (WCAG 1.4.1). The colour supports the words.
 
 ## Icons or text labels
 

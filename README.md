@@ -67,6 +67,10 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
 - **`n-ui-ux`** — evondevKit's `ui-ux` skill (commit `5a892ce`), vendored with its references,
   `audit.sh` and `probe.mjs`, without its update check. Explicit-only; it sits beside the three
   frontend skills rather than replacing them.
+- **`n-design`** — AgentKit's `ak-design` skill (2.3.1), copied whole with its style data, search
+  and Gemini scripts, and pointed at this harness's skills instead of AgentKit's: logos, corporate
+  identity mockups, HTML slide decks, banners, social images, SVG icons and posters. Explicit-only;
+  the image scripts need `GEMINI_API_KEY` and `pip install google-genai pillow`.
 
 ### Research skills
 
@@ -243,7 +247,7 @@ Every host except opencode can list its skills without calling a model. Run thes
 | `codex`, `orca` | `codex debug prompt-input hi` | your skills in the `<skills_instructions>` list, minus the explicit-only ones; the rules block under AGENTS.md |
 | `copilot` (and `orca`) | `copilot skill list --json`, `copilot instruction list` | the skills with a `path` under `.github/skills` or `~/.copilot/skills`; the instructions file |
 | `claude` | `claude -p hi --output-format stream-json --verbose` | the `"subtype":"init"` line lists the skills and agents |
-| `agy`, `antigravity-ide` | `agy plugin validate --json` in the plugin folder (below) | 28 skills (all but `n-ui-ux`), 10 agents, 1 rule |
+| `agy`, `antigravity-ide` | `agy plugin validate --json` in the plugin folder (below) | 29 skills (all but `n-ui-ux`), 10 agents, 1 rule |
 | `opencode` | no CLI lister — type `/` in a session | the skills, minus the explicit-only ones |
 
 The Copilot CLI reads the same folders as Copilot in VS Code, so it stands in for the IDE. For
@@ -261,7 +265,7 @@ Antigravity, four checks, about two minutes, worth doing once per machine:
 
    For a global install the folder is `~/.gemini/config/plugins/normalskills` (cmd:
    `cd /d %USERPROFILE%\.gemini\config\plugins\normalskills`).
-2. **The skills are listed.** In a new session, type `/normalskills:` — all 28 skills (every one
+2. **The skills are listed.** In a new session, type `/normalskills:` — all 29 skills (every one
    but `n-ui-ux`) should autocomplete.
 3. **Subagents have tools.** Ask the agent to spawn `scout` to grep for something. If it reports
    it has no tools, see `agents/README.md`.
@@ -286,7 +290,7 @@ the rules block — your own skills and the rest of your rules file stay.
 .agents/plugins/normalskills/
 ├── plugin.json
 ├── hooks.json          the simplify hook, read from here — your hooks.json is untouched
-├── skills/             the 29 skills
+├── skills/             the 30 skills
 ├── agents/             the ten subagent definitions
 ├── rules/core.md       the always-on rule (evidence before "done")
 ├── hooks/              the hook script
@@ -438,7 +442,7 @@ see `references/artifact-layout.md`.
 plugin.json         Antigravity plugin manifest
 hooks.json          plugin-level hook config (the simplify trigger)
 SKILL.md            dispatcher — routes to one workflow, for repo-level use
-skills/             the 29 skills
+skills/             the 30 skills
 agents/             ten subagent definitions the workflows spawn
 hooks/              the simplify trigger script
 rules/core.md       the always-on rule each host gets in its own rules file
@@ -468,6 +472,7 @@ test/               node --test
 | `n-design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
 | `n-minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
 | `n-ui-ux` | In-app UI as a designer would do it: brief, 2–3 wireframes, the user picks, build, probe at five widths; written in Vietnamese, vendored from [evondevKit](https://github.com/evondev/evondevKit) (explicit; not installed for Antigravity) |
+| `n-design` | Brand and visual assets: logo, corporate identity, slide deck, banner, social image, icon set, poster; adapted from AgentKit's `ak-design`, its image scripts need `GEMINI_API_KEY` (explicit) |
 | `n-problem-solving` | The work is stuck and you need a different way to think about it |
 | `n-skill-creator` | Create, validate, evaluate or improve a skill |
 | `n-debug` | Diagnose to a proven root cause — incidents, CI failures, logs, performance, test pollution — then hand off to `n-fix` (explicit) |
@@ -577,6 +582,7 @@ MIT (see `LICENSE`), **except**:
 - `skills/n-web-testing/` — adapted from AgentKit, Apache-2.0; see `skills/n-web-testing/NOTICE`
 - `skills/n-platform-reach/` — adapted from [Panniantong/agent-reach](https://github.com/Panniantong/agent-reach), MIT; license text ships with it
 - `skills/n-ui-ux/` — vendored from [evondev/evondevKit](https://github.com/evondev/evondevKit), MIT (© 2026 Tuấn Trần); license text ships with it
+- `skills/n-design/` — adapted from AgentKit's `ak-design` (declared MIT); see `NOTICE.md`
 - `skills/n-repo-study/` — written after AgentKit's `ak-xia`, whose source declares no license; see `NOTICE.md`
 - `skills/n-debug/` — partly from [obra/superpowers](https://github.com/obra/superpowers) (MIT); the
   AgentKit source declares no license, see `NOTICE.md`

@@ -22,7 +22,7 @@ target; scenarios invented from the title alone are generic and get ignored.
 | # | Dimension | Look for |
 |---|---|---|
 | 1 | User types | admin, guest, banned, brand-new, power user, bot/scraper |
-| 2 | Input extremes | empty, null, max length, unicode, special chars, injection payloads |
+| 2 | Input extremes | empty, null, max length, unicode (accented capitals in case-insensitive unique checks and search: `Đồ uống` vs `ĐỒ UỐNG`), special chars, injection payloads |
 | 3 | Timing | concurrent writes, races, timeouts, slow network, retry storms |
 | 4 | Scale | 0 / 1 / 1M items, pagination boundary, cursor wrap |
 | 5 | State transitions | first use, abort mid-flow, resume after crash, partial completion |

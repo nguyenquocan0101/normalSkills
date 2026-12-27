@@ -89,6 +89,14 @@ System fonts (`-apple-system, BlinkMacSystemFont, "Segoe UI", system-ui`) are un
 - `text-wrap: balance` on h1-h3 for even line lengths; `text-wrap: pretty` on long prose
 - Pick paragraph spacing OR first-line indent, never both
 
+### Vietnamese text
+
+Many display faces have no Vietnamese glyphs, and a font loaded with only its `latin` subset drops
+stacked marks (`ặ`, `ỗ`, `ữ`) to a fallback face in the middle of a word. Pick a family that supports
+Vietnamese (Google Fonts can filter families by language), load its Vietnamese subset, and check the
+rendered page with a string such as `Ứng dụng quản lý ĐỒ UỐNG, tồn kho thấp` at the sizes you use:
+no letter may change shape or weight inside a word.
+
 ### Loading without layout shift
 
 ```css

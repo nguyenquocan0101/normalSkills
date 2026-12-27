@@ -20,4 +20,11 @@ rules above and from this skill's own icon, form-control and WCAG rules),
 references/icons-and-actions.md and the Code structure, Form controls and Icons sections of
 SKILL.md.
 
+Ideas taken from AgentKit's ak-frontend-design (no license file ships with it; its frontmatter
+points to a LICENSE.txt that is absent), rewritten in this collection's own words:
+references/replicate-from-image.md (its screenshot, video and describe workflows), the Vietnamese
+text check in references/visual-design.md, the content-visible-without-animation rule in
+references/motion-interaction.md, the delete test and name swap in references/review-checklist.md,
+and the em-dash rule in references/copy.md.
+
 The full Apache License 2.0 text is in LICENSE.txt.

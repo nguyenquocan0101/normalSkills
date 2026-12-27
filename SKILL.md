@@ -29,6 +29,7 @@ CI/CD nobody asked for.
 | `n-design-taste-frontend` | Marketing surfaces: landing pages, portfolios, campaign sites, redesigns |
 | `n-minimalist-ui` | One specific look: warm monochrome, editorial, flat bento, document-style |
 | `n-ui-ux` | In-app UI the designer's way: brief, 2–3 wireframes to pick from, build, probe at five widths (explicit, Vietnamese) |
+| `n-design` | Brand and visual assets: logo, corporate identity, slides, banner, social image, icons, poster (explicit) |
 | `n-problem-solving` | The work is stuck and you need a different way to think about it |
 | `n-skill-creator` | Create, validate, evaluate or improve a skill |
 | `n-debug` | Investigate incidents, CI failures or performance to a proven cause; hand repairs to `n-fix` |
@@ -64,6 +65,11 @@ engineering and `n-minimalist-ui` for the visual language.
 pick, then the build, measured with its `probe.mjs` at several widths. It is explicit-only — route
 to it only when the user calls `/n-ui-ux` or `$n-ui-ux`. Antigravity does not get it: its body is
 over the 24 KB that host loads.
+
+`n-design` (adapted from AgentKit's `ak-design`) makes brand and visual assets, not app or website
+code: logos, corporate identity mockups, HTML slide decks, banners, social images, SVG icons and
+posters. It is explicit-only — route to it when the user calls `/n-design` or `$n-design`. Its image
+scripts need `GEMINI_API_KEY`.
 
 ## Routing procedure
 

@@ -12,6 +12,7 @@
     "  Research additions: n-docs-seeker stays auto (it triggers on an explicit docs request, a version question or a deprecated-API error); n-repo-study is a",
     "  process skill; n-platform-reach is explicit because its triggers overlap the upstream agent-reach skill.",
     "  n-ui-ux (vendored evondevKit) is explicit because its triggers overlap n-frontend-mindset; call it for its brief-and-wireframe process.",
+    "  n-design (adapted from AgentKit ak-design) is explicit: brand and visual assets sit outside the coding workflow, and its image scripts need GEMINI_API_KEY.",
     "targets.<name>.exclude: skills that target does not get.",
     "targets.<name>.explicitOnly: replaces the default list for that target.",
     "--skills a,b on the command line narrows this further."
@@ -19,7 +20,7 @@
   "explicitOnly": [
     "n-brainstorm", "n-spec", "n-problem-solving", "n-cicd", "n-cook",
     "n-research", "n-research-prompt", "n-explain", "n-predict", "n-debug",
-    "n-repo-study", "n-platform-reach", "n-ui-ux"
+    "n-repo-study", "n-platform-reach", "n-ui-ux", "n-design"
   ],
   "targets": {
     "agy": {

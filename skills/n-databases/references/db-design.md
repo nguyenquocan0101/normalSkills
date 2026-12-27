@@ -23,6 +23,11 @@ Ask for expected write rate, read paths, retention, reporting needs, and consist
 - Keep money, quantities, and timestamps in precise types; avoid floats for money.
 - Model many-to-many relationships explicitly with a join table and useful metadata columns.
 - Add indexes for proven query predicates, joins, ordering, and uniqueness.
+- Case-insensitive rules on human text must fold non-ASCII letters too. SQLite's `COLLATE NOCASE`
+  and `LIKE` fold only A-Z, so `Đồ uống` and `ĐỒ UỐNG` count as different names and a search for
+  `BÁNH` misses `Bánh`; MySQL and PostgreSQL depend on the column collation or locale. When the
+  engine can't fold the language, store a key column (`name.normalize('NFC').toLocaleLowerCase()`),
+  put the UNIQUE constraint and the search on it, and test with accented capitals.
 - Document migration and rollback steps for destructive changes.
 
 ## Document Model Checklist
