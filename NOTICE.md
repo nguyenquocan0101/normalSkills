@@ -125,8 +125,8 @@ references removed, frontmatter reduced to `name`, `description` and `license`.
 
 ## Installer banner
 
-`bin/banner-art.js` is generated from this project's own banner artwork, which is not stored in
-the repository. The small marks around the title depict the logos of other agents and AI
+`bin/banner-art.js` is generated from this project's own banner artwork; `docs/banner.gif`, shown
+at the top of the README, is a compressed copy of the same animation. The small marks around the title depict the logos of other agents and AI
 products; they are decoration, each is the trademark of its owner, and their presence does not
 mean the installer supports that product or that its owner endorses this project.
 
