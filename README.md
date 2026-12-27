@@ -58,7 +58,7 @@ npx --yes --allow-git=all --allow-remote=all --package=github:nguyenquocan0101/n
 
 ---
 
-## Unreleased
+## What's new in 0.8.0
 
 - **Every skill name starts with `n-`** — `/n-brainstorm`, `$n-plan`, `/normalskills:n-fix` — so
   none collides with a host's built-in command or another collection's skill. Reinstalling over an

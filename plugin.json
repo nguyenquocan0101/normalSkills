@@ -1,5 +1,5 @@
 {
   "name": "normalskills",
   "description": "normalSkills: portable developer workflows for planning, implementation, fixes, review, orchestration and handoff across coding-agent hosts.",
-  "version": "0.7.0"
+  "version": "0.8.0"
 }
