@@ -1,7 +1,7 @@
 # normalSkills
 
 A small, portable harness for developer work: **plan, implement, fix, review, orchestrate and hand off**.
-29 focused skills, reusable agent roles and evidence-based verification — with process proportional
+30 focused skills, reusable agent roles and evidence-based verification — with process proportional
 to the task.
 
 Use it with **Codex, Claude Code, OpenCode, GitHub Copilot, Orca or Antigravity**. The workflows
